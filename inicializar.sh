@@ -27,6 +27,7 @@ falhar() {
 verificar_arquivos() {
     local arquivo
     for arquivo in compose.yaml DB/Dockerfile DB/arquivos/001_script.sql DB/arquivos/002_importacao.sql \
+        DB/arquivos/003_suporte_adm.sql DB/arquivos/004_admin_padrao.sql \
         MinervaProject/Dockerfile MinervaProject/package.json \
         apachePoi/Dockerfile apachePoi/pom.xml "apachePoi/$WORKBOOK"; do
         [[ -f "$PROJECT_DIR/$arquivo" ]] || falhar "Arquivo necessario ausente: $PROJECT_DIR/$arquivo"
@@ -156,6 +157,9 @@ DB_PORT=$DB_PORT
 DB_DATABASE=MinervaDB
 DB_USER=minerva
 DB_PASSWORD=$senha_app
+SESSION_DURATION_MINUTES=480
+TRUST_PROXY=0
+SESSION_COOKIE_SECURE=false
 TZ=$TIMEZONE
 EOF
     cat > "$CONFIG_DIR/java.env" <<EOF
@@ -233,6 +237,7 @@ aplicar_migracao_importacao() {
 
 iniciar_servicos() {
     # Java fica no perfil jobs e nao e iniciado pelo up dos servicos permanentes.
+    # Node so fica disponivel depois das migracoes e do seed da conta ADM.
     compose up -d --no-build --pull never --wait --wait-timeout 360 db node
 }
 
@@ -308,7 +313,6 @@ main() {
         construir_imagens
         migrar_containers_legados
         iniciar_servicos
-        aplicar_migracao_importacao
         agendar_java
         printf 'Inicializacao concluida. Node: http://%s:8080; MySQL: %s:3306.\n' "$EC2_HOST" "$EC2_HOST"
         printf 'Para importar agora: sudo bash %q executar-java\n' "$SCRIPT_FILE"

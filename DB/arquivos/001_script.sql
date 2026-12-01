@@ -8,7 +8,16 @@ CREATE TABLE usuario (
     senha VARCHAR(255) NOT NULL,
     foto CHAR(1) DEFAULT 'a',
     telefone VARCHAR(20),
-    sts TINYINT DEFAULT '1'
+    sts TINYINT DEFAULT '1',
+    perfil ENUM('comum', 'adm') NOT NULL DEFAULT 'comum'
+);
+
+CREATE TABLE sessaoUsuario (
+    tokenHash CHAR(64) PRIMARY KEY,
+    fkUsuario INT NOT NULL,
+    dtExpiracao DATETIME NOT NULL,
+    INDEX idx_sessao_expiracao (dtExpiracao),
+    CONSTRAINT fk_sessao_usuario FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario) ON DELETE CASCADE
 );
 
 CREATE TABLE chamados (

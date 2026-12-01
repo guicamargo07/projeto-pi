@@ -3,12 +3,15 @@
   let ajudaAtiva = null;
   let fixada = false;
   let fechamentoPendente;
+  let aberturaPendente = null;
 
   function cancelarFechamento() {
     clearTimeout(fechamentoPendente);
   }
 
   function fechar() {
+    cancelAnimationFrame(aberturaPendente);
+    aberturaPendente = null;
     cancelarFechamento();
     if (!ajudaAtiva) return;
 
@@ -29,7 +32,10 @@
     const margem = 12;
     const distancia = 8;
 
-    if (ancora.bottom < 0 || ancora.top > alturaTela) {
+    const tabela = botao.closest(".tabela-wrapper")?.getBoundingClientRect();
+    const centro = (ancora.left + ancora.right) / 2;
+    if (ancora.bottom < 0 || ancora.top > alturaTela || ancora.right < 0 || ancora.left > larguraTela ||
+        (tabela && (centro < tabela.left || centro > tabela.right))) {
       fechar();
       return;
     }
@@ -49,6 +55,8 @@
   }
 
   function abrir(ajuda, porClique = false) {
+    cancelAnimationFrame(aberturaPendente);
+    aberturaPendente = null;
     cancelarFechamento();
     if (ajudaAtiva !== ajuda) {
       fechar();
@@ -77,7 +85,14 @@
       }, 150);
     });
 
-    botao.addEventListener("focus", () => abrir(ajuda));
+    botao.addEventListener("focus", () => {
+      // A rolagem suave global não deve deixar o tooltip fora da tela ao receber foco.
+      botao.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      aberturaPendente = requestAnimationFrame(() => {
+        aberturaPendente = null;
+        if (document.activeElement === botao) abrir(ajuda);
+      });
+    });
 
     ajuda.addEventListener("focusout", (evento) => {
       if (ajuda.contains(evento.relatedTarget) || ajudaAtiva !== ajuda) return;
@@ -100,7 +115,7 @@
   });
 
   document.addEventListener("keydown", (evento) => {
-    if (evento.key === "Escape" && ajudaAtiva) {
+    if (evento.key === "Escape" && (ajudaAtiva || aberturaPendente !== null)) {
       fechar();
       evento.preventDefault();
     }

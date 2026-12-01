@@ -44,6 +44,7 @@
         </svg>
         Suporte
       </a>
+            <a href="/suporteAdm.html" class="menu__item menu__item--sub" data-suporte-adm hidden>Suporte ADM</a>
       <a href="./pages/usuario/configUsu.html" class="menu__item menu__item--principal">
         <svg class="icone" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="3" />
@@ -79,8 +80,11 @@
       </div>
       <form id="dashboardFiltros" class="dashboard-filtros" aria-label="Filtros da análise">
         <div class="filtros__cabecalho">
-          <h2>Filtros da análise</h2>
-          <p>Escolha o recorte e aplique para atualizar os resultados.</p>
+          <div>
+            <h2>Filtros da análise</h2>
+            <p>Escolha o recorte e aplique para atualizar os resultados.</p>
+          </div>
+          <button type="button" id="dashboardRecolher" class="dashboard-botao dashboard-botao--secundario" aria-expanded="true" aria-controls="dashboardCampos">Recolher filtros</button>
         </div>
         <fieldset id="dashboardCampos" disabled>
           <legend class="visualmente-oculto">Definir filtros</legend>
@@ -140,13 +144,15 @@
                 <button type="button" class="kpi-ajuda__botao" aria-label="Entenda: Taxa de ocupação" aria-describedby="tooltip-ocupacao" aria-expanded="false">?</button>
                 <span class="kpi-tooltip" id="tooltip-ocupacao" role="tooltip" hidden>
                   <strong class="kpi-tooltip__titulo">Taxa de ocupação</strong>
-                  <span>Percentual das vagas ofertadas preenchidas por ingressantes no último ano selecionado.</span>
+                  <span>A Taxa de Ocupação mostra quanto a sua oferta atrai alunos, revelando se o seu curso tem alta procura ou se está sobrando vaga por falta de demanda.</span>
                   <span class="kpi-tooltip__formula">Ingressantes ÷ Vagas ofertadas × 100.</span>
+                  <span class="kpi-tooltip__escala"><strong>Faixas de referência</strong><br>&lt; 50%: Crítica / Ruim<br>≥ 50% e &lt; 70%: Alerta / Regular<br>≥ 70% e ≤ 90%: Boa / Saudável<br>&gt; 90%: Excelente</span>
                   <span class="kpi-tooltip__exemplo">Os indicadores usam o último ano selecionado, com os filtros aplicados. — indica dado ausente ou denominador sem base para o cálculo.</span>
                 </span>
               </span>
             </div>
             <strong id="kpiOcupacao" data-kpi class="card__valor ">—</strong>
+            <span id="kpiOcupacaoNivel" class="card__nivel" hidden></span>
           </div>
           <div class="card">
             <div class="card__cabecalho">
@@ -155,13 +161,15 @@
                 <button type="button" class="kpi-ajuda__botao" aria-label="Entenda: Taxa de Matrículas" aria-describedby="tooltip-crescimento" aria-expanded="false">?</button>
                 <span class="kpi-tooltip" id="tooltip-crescimento" role="tooltip" hidden>
                   <strong class="kpi-tooltip__titulo">Taxa de Matrículas</strong>
-                  <span>Variação das matrículas do último ano selecionado em relação ao ano calendário anterior.</span>
+                  <span>Taxa de Matrículas mostra o ritmo de crescimento ou encolhimento da sua base de alunos de um ano para o outro.</span>
                   <span class="kpi-tooltip__formula">(Matrículas do ano de referência − Matrículas do ano anterior) ÷ Matrículas do ano anterior × 100.</span>
+                  <span class="kpi-tooltip__escala"><strong>Faixas de referência</strong><br>&lt; 0%: Crítica / Retração<br>≥ 0% e &lt; 3%: Estagnação<br>≥ 3% e ≤ 10%: Boa / Sustentável<br>&gt; 10%: Excelente / Expansão</span>
                   <span class="kpi-tooltip__exemplo">O ano anterior é consultado mesmo quando estiver fora do intervalo escolhido. Sem ano anterior ou base positiva, a taxa aparece como —.</span>
                 </span>
               </span>
             </div>
             <strong id="kpiCrescimento" data-kpi class="card__valor ">—</strong>
+            <span id="kpiCrescimentoNivel" class="card__nivel" hidden></span>
           </div>
           <div class="card">
             <div class="card__cabecalho">

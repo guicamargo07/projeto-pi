@@ -1,105 +1,66 @@
-<img src="https://user-images.githubusercontent.com/46379117/192358781-9ca879e4-e55e-4d0d-b876-f9a4a2ed9ae8.png" width="600px">
+# Minerva
 
-_Web Data Visualization = Visualização de Dados na Web_
+Plataforma de análise de dados do ensino superior, com dashboards de visão geral, retenção e expansão, cadastro de usuários e atendimento por chamados. Administradores podem acompanhar os chamados de todos os usuários, alterar status e excluir registros.
 
-_Implementação de Referência para o seu Projeto de Primeiro Semestre_
+O projeto utiliza Node.js/Express, MySQL, HTML/CSS/JavaScript e Chart.js. O importador de planilhas usa Java 21 e Apache POI. Os serviços são executados com Docker Compose na EC2.
 
-<hr>
+## Executar na EC2
 
-# Como usar
+Na raiz do repositório, em uma instância Ubuntu/Debian ou Amazon Linux com acesso a sudo:
 
-1. Clone este repositório em sua máquina.
-
-
-1. Crie, no Banco de Dados, as tabelas necessárias para o funcionamento deste projeto.
-- Siga as instruções no arquivo **/src/database/script-tabelas.sql**
-
-
-3. Acesse o arquivo **app.js** e parametrize o ambiente.
-- Se você estiver utilizando o Ambiente de Produção (remoto), comente a linha 2 e deixe habilitada a linha 1 onde está o valor **var ambiente_processo = 'producao';**
-- Se você estiver utilizando o Ambiente de Desenvolvimento (local), comente a linha 1 e deixe habilitada a linha 2 onde está o valor **var ambiente_processo = 'desenvolvimento';**
-
-4. Adicione as credenciais de Banco de Dados no arquivo **.env** ou em **.env.dev**, seguindo as instruções neste.
-
-5. Acesse este repositório no seu terminal (GitBash ou VSCode) e execute os comandos abaixo:
-
+```bash
+bash ./inicializar.sh instalar
 ```
-npm i
-``` 
-_O comando acima irá instalar as bibliotecas necessárias para o funcionamento do projeto. As bibliotecas a serem instaladas estão listadas no arquivo **package.json** então é muito importante que este não seja alterado. Será criada uma nova pasta/diretório chamado **node_modules** quando o comando for finalizado, que é onde as bibliotecas estão localizadas. Não altere a pasta/diretório._
 
+Mantenha a planilha `apachePoi/MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx` no caminho indicado. O script instala as dependências necessárias, constrói as imagens e inicia os serviços. O site fica disponível em `http://<IP-da-EC2>:8080`; libere essa porta no grupo de segurança da instância.
+
+| Serviço | Função |
+| --- | --- |
+| db | MySQL com dados persistidos no volume minerva-mysql-data |
+| migracoes | Atualiza o schema e cria a conta administrativa inicial |
+| node | Servidor web, iniciado após o banco e as migrações |
+| java | Importador executado sob demanda ou pelo agendamento |
+
+Para atualizar uma instalação existente, atualize o repositório e execute novamente o mesmo comando. O volume do banco é preservado.
+
+## Primeiro acesso administrativo
+
+| Campo | Valor inicial |
+| --- | --- |
+| Email | admin@minerva.com |
+| Senha | Minerva@2026! |
+
+Ao entrar com uma conta de perfil `adm`, a aplicação abre diretamente o **Suporte ADM**. O administrador tem acesso à consulta dos chamados de todos os usuários, alteração de status, exclusão e ao botão **Sair**. Acessos a outras páginas enquanto estiver conectado como administrador retornam ao Suporte ADM.
+
+A conta é criada uma vez pelo banco; atualizações não restauram a senha inicial nem recriam uma conta alterada ou desativada. O cadastro público cria usuários comuns, que mantêm a navegação habitual.
+
+## Importação dos dados
+
+Para executar a importação imediatamente:
+
+```bash
+sudo bash ./inicializar.sh executar-java
 ```
-npm start
-``` 
 
-_O comando acima irá iniciar seu projeto e efetuar os comandos de acordo com a sua parametrização feita nos passos anteriores._
+A instalação também agenda a execução para sexta-feira às 08h, no fuso America/Sao_Paulo. O log fica em `/var/log/minerva-apache-poi.log`. O importador mantém o progresso por arquivo e permite retomar uma carga interrompida.
 
-6. Para "ver" seu projeto funcionando, acesse em seu navegador o caminho **informado no terminal**.
+## Configuração
 
-7. Caso queira parar a execução, tecle **CTRL+C** no terminal em que o projeto está rodando.
+O instalador gera os arquivos de ambiente em `/etc/minerva`, com acesso restrito ao root:
 
-## Adicionar novo recurso ao projeto
+- `mysql.env`: banco e credenciais do MySQL.
+- `node.env`: porta do site, conexão do Node e configuração de sessão.
+- `java.env`: conexão JDBC do importador.
 
-**"Recurso? O que é?"** Enquanto no Banco de Dados chamamos as tabelas de "entidades", quando tratamos de desenvolvimento WEB usamos a palavra "recurso" para se referir a algo que podemos criar, ler, atualizar ou deletar [1]. Estas ações são conhecidas como CRUD: Create, Read, Update e Delete. Para acessar cada ação, usamos os métodos HTTP: POST, GET, PUT e DELETE [2]. (Há outros verbos, porém com estes já conseguimos efetuar CRUDs). 
+Os serviços usam `db:3306` pela rede interna do Compose. As configurações e senhas existentes são preservadas ao repetir a instalação.
 
-**Tabela para ajudar a fazer a associação**
+O acesso direto em HTTP na porta 8080 usa `TRUST_PROXY=0` e `SESSION_COOKIE_SECURE=false`. Se o site for servido por um proxy HTTPS confiável, ajuste `TRUST_PROXY=1` e `SESSION_COOKIE_SECURE=true` em `node.env` e recrie o serviço Node. A sessão expira após oito horas; `SESSION_DURATION_MINUTES` permite alterar esse prazo.
 
-<table>
-  <tr>
-    <th>C.R.U.D</th>
-    <th>Ação</th>
-    <th>Tradução</th>
-    <th>Verbo HTTP *</th>
-    <th>Comando BD</th>
-  </tr>
-  <tr>
-    <td>C</td>
-    <td>Create</td>
-    <td>Criar</td>
-    <td>POST</td>
-    <td>INSERT</td>
-  </tr>
-  <tr>
-    <td>R</td>
-    <td>Read</td>
-    <td>Ler</td>
-    <td>GET</td>
-    <td>SELECT</td>
-  </tr>
-  <tr>
-    <td>U</td>
-    <td>Update</td>
-    <td>Atualizar</td>
-    <td>PUT</td>
-    <td>UPDATE</td>
-  </tr>
-  <tr>
-    <td>D</td>
-    <td>Delete</td>
-    <td>Deletar</td>
-    <td>DELETE</td>
-    <td>DELETE</td>
-  </tr>
-</table>
+## Estrutura
 
-_* Você verá o verbo HTTP sendo apontado nos arquivos em /routes_
-
-**"E no meu projeto, o que seria um recurso?"** Em web-data-viz manipulamos os recursos **usuário**, **aviso** e **medida**. Podemos conferir isso vendo para quais entidades foram criados os caminhos de inserção e captura de dados, que envolve os diretórios **routes**, **controllers** e **models**.
-
-Abaixo, uma figura que ajuda a compreender o caminho percorrido para, por exemplo, efetuar o cadastro de um usuário:
-
-
-![image](https://github.com/user-attachments/assets/d576f178-0da6-437e-b5c9-658e3ebaf6ca)
-
-
-
-**Entendi o que é um recurso e gostaria de adicionar um novo ao meu projeto! Como faz?**  
-- Primeiro, crie a tabela no Banco de Dados referente a este recurso. Exemplos de recursos comuns de serem adicionados ao projeto no primeiro semestre: Silo, Aquário, Sala, Andar, Endereço, Mercado, Prateleira, Unidade, Carro, Caminhão...  
-- Assim que criada a tabela, faça todo o caminho de **front-end → routes → controllers → models** replicando o que já existe!  
-- Exemplo, se você quiser a funcionalidade de adicionar um novo Aquário, deve criar arquivos referentes ao aquario nos diretórios e replicar também as funções.  
-- Dica: A implementação de AVISO já contém o CRUD completo! :wink:
- 
-### Fontes bibliográficas
-
-[1] https://datatracker.ietf.org/doc/html/rfc2396  
-[2] https://datatracker.ietf.org/doc/html/rfc7231
+- [public/](./public/): páginas, estilos, scripts e imagens.
+- [src/](./src/): rotas, controllers, models, autenticação e acesso ao banco.
+- [DB/](../DB/): imagem do MySQL, schema, migrações e dados iniciais.
+- [apachePoi/](../apachePoi/): importador Java.
+- [compose.yaml](../compose.yaml): serviços, rede e volume do deploy.
+- [inicializar.sh](../inicializar.sh): instalação, atualização e agendamento na EC2.
