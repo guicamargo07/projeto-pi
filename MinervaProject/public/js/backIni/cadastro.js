@@ -1,66 +1,65 @@
-function cadastrar() {
-    //Recupere o valor da nova input pelo nome do id
-    // Agora vá para o método fetch logo abaixo
-    var nomeVar = inputNome.value;
-    var emailVar = inputEmail.value;
-    var senhaVar = inputSenha.value;
-    var confirmacaoSenhaVar = inputSenhaConfir.value;
+(function () {
+    "use strict";
 
-    // Verificando se há algum campo em branco
-    if (
-        nomeVar == "" ||
-        emailVar == "" ||
-        senhaVar == "" ||
-        confirmacaoSenhaVar == ""
-    ) {
-        alert('Todos os campos em branco')
-        return;
-    } else if (nomeVar.length <= 1) {
-        alert('Nome com um ou menos caracteres')
-        return;
-    } else if (
-        emailVar.indexOf('@') === -1 ||
-        emailVar.indexOf('.') === -1 ||
-        emailVar.indexOf('@') > emailVar.lastIndexOf('.')
-    ) {
-        alert('Email inválido');
-        return;
-    } else if (senhaVar.length <= 8) {
-        alert('Senha com 8 ou menos digitos');
-        return;
-    } else if (senhaVar !== confirmacaoSenhaVar) {
-        alert('Não é igual a senha');
-        return;
-    } else {
+    var nome = document.getElementById("inputNome");
+    var email = document.getElementById("inputEmail");
+    var senha = document.getElementById("inputSenha");
+    var confirmacaoSenha = document.getElementById("inputSenhaConfir");
+    var botao = document.getElementById("cadastrarButton");
 
-        // Enviando o valor da nova input
-        fetch("/usuarios/cadastrar", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                // crie um atributo que recebe o valor recuperado aqui
-                // Agora vá para o arquivo routes/usuario.js
-                nomeServer: nomeVar,
-                emailServer: emailVar,
-                senhaServer: senhaVar,
-            }),
-        })
-            .then(function (resposta) {
-                console.log("resposta: ", resposta);
+    async function cadastrar(evento) {
+        if (evento) evento.preventDefault();
 
-                if (resposta.ok) {
-                    console.log("Cadastro realizado com sucesso! Redirecionando para tela de Login...");
-                    window.location = "./login.html";
-                } else {
-                    throw "Houve um erro ao tentar realizar o cadastro!";
-                }
-            })
-            .catch(function (resposta) {
-                console.log(`#ERRO: ${resposta}`);
+        var nomeInformado = nome.value.trim();
+        var emailInformado = email.value.trim();
+        var senhaInformada = senha.value;
+        var confirmacaoInformada = confirmacaoSenha.value;
+
+        if (!nomeInformado || !emailInformado || !senhaInformada || !confirmacaoInformada) {
+            alert("Preencha todos os campos.");
+            return false;
+        }
+        if (nomeInformado.length <= 1) {
+            alert("Informe um nome com pelo menos 2 caracteres.");
+            return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInformado)) {
+            alert("Informe um email válido.");
+            return false;
+        }
+        if (senhaInformada.length < 9) {
+            alert("A senha deve ter pelo menos 9 caracteres.");
+            return false;
+        }
+        if (senhaInformada !== confirmacaoInformada) {
+            alert("As senhas não coincidem.");
+            return false;
+        }
+
+        botao.disabled = true;
+        try {
+            var resposta = await fetch("/usuarios/cadastrar", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nomeServer: nomeInformado, emailServer: emailInformado, senhaServer: senhaInformada })
             });
-
-        return false;
+            var dados = await resposta.json().catch(function () { return null; });
+            if (!resposta.ok) {
+                alert((dados && dados.mensagem) || "Não foi possível concluir o cadastro. Tente novamente.");
+                return false;
+            }
+            window.location.assign("./login.html");
+            return false;
+        } catch {
+            alert("Não foi possível conectar ao servidor. Tente novamente.");
+            return false;
+        } finally {
+            botao.disabled = false;
+        }
     }
-}
+
+    // Mantém compatibilidade com páginas antigas que ainda chamem a função pelo nome.
+    window.cadastrar = cadastrar;
+    botao.addEventListener("click", cadastrar);
+})();

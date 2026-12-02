@@ -209,8 +209,8 @@ function salvarTelefone() {
 /* ===================================================================
    FOTO
 =================================================================== */
-let foto = usuario.foto;
-let onde = vetor.indexOf(usuario.foto);
+let foto = /^[a-d]$/.test(usuario.foto) ? usuario.foto : 'a';
+let onde = vetor.indexOf(foto);
 fotoPerfil.src = `/imgs/${foto}.png`;
 
 function proximo() {
@@ -276,9 +276,12 @@ function salvarFoto() {
     return false;
 }
 
-nomeSec.innerHTML = `<span class="configCampo__valor">${nome}</span><button class="configBotao configBotao--secundario" type="button" onclick="alterarNome()">Alterar nome cadastrado</button>`;
-telefoneSec.innerHTML = `<span class="configCampo__valor">${telefone}</span><button class="configBotao configBotao--secundario" type="button" onclick="alterarTelefone()">Alterar telefone cadastrado</button>`;
-emailSec.innerHTML = `<span class="configCampo__valor">${email}</span><button class="configBotao configBotao--secundario" type="button" onclick="alterarEmail()">Alterar e-mail cadastrado</button>`;
+nomeSec.innerHTML = `<span class="configCampo__valor"></span><button class="configBotao configBotao--secundario" type="button" onclick="alterarNome()">Alterar nome cadastrado</button>`;
+telefoneSec.innerHTML = `<span class="configCampo__valor"></span><button class="configBotao configBotao--secundario" type="button" onclick="alterarTelefone()">Alterar telefone cadastrado</button>`;
+emailSec.innerHTML = `<span class="configCampo__valor"></span><button class="configBotao configBotao--secundario" type="button" onclick="alterarEmail()">Alterar e-mail cadastrado</button>`;
+nomeSec.querySelector('.configCampo__valor').textContent = nome;
+telefoneSec.querySelector('.configCampo__valor').textContent = telefone;
+emailSec.querySelector('.configCampo__valor').textContent = email;
 
 function alterarSenha() {
     var senha = senhaV.value;

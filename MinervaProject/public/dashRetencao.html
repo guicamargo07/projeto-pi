@@ -35,6 +35,7 @@
         <svg class="icone" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
         Suporte
       </a>
+            <a href="/suporteAdm.html" class="menu__item menu__item--sub" data-suporte-adm hidden>Suporte ADM</a>
       <a href="./pages/usuario/configUsu.html" class="menu__item menu__item--principal">
         <svg class="icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         Ajustes
@@ -59,8 +60,11 @@
       </div>
       <form id="dashboardFiltros" class="dashboard-filtros" aria-label="Filtros da análise">
         <div class="filtros__cabecalho">
-          <h2>Filtros da análise</h2>
-          <p>Escolha o recorte e aplique para atualizar os resultados.</p>
+          <div>
+            <h2>Filtros da análise</h2>
+            <p>Escolha o recorte e aplique para atualizar os resultados.</p>
+          </div>
+          <button type="button" id="dashboardRecolher" class="dashboard-botao dashboard-botao--secundario" aria-expanded="true" aria-controls="dashboardCampos">Recolher filtros</button>
         </div>
         <fieldset id="dashboardCampos" disabled>
           <legend class="visualmente-oculto">Definir filtros</legend>
@@ -115,18 +119,20 @@
         <section class="cards cards--2" aria-label="Indicadores de retenção">
           <div class="card">
             <div class="card__cabecalho">
-              <span class="card__rotulo">VARIAÇÃO DE CONCLUINTES</span>
+              <span class="card__rotulo">TAXA DE CONCLUINTES</span>
               <span class="kpi-ajuda">
-                <button type="button" class="kpi-ajuda__botao" aria-label="Entenda: Variação de concluintes" aria-describedby="tooltip-crescimento-concluintes" aria-expanded="false">?</button>
+                <button type="button" class="kpi-ajuda__botao" aria-label="Entenda: Taxa de concluintes" aria-describedby="tooltip-crescimento-concluintes" aria-expanded="false">?</button>
                 <span class="kpi-tooltip" id="tooltip-crescimento-concluintes" role="tooltip" hidden>
-                  <strong class="kpi-tooltip__titulo">Variação de concluintes</strong>
-                  <span>Variação dos concluintes do último ano selecionado em relação ao ano calendário anterior.</span>
+                  <strong class="kpi-tooltip__titulo">Taxa de concluintes</strong>
+                  <span>Mede se o número de alunos que se formam na sua instituição está aumentando ou diminuindo de um ano para o outro.</span>
                   <span class="kpi-tooltip__formula">(Concluintes do ano de referência − Concluintes do ano anterior) ÷ Concluintes do ano anterior × 100.</span>
+                  <span class="kpi-tooltip__escala"><strong>Faixas de referência</strong><br>&lt; −5%: Crítica / Queda Acentuada<br>≥ −5% e &lt; 0%: Alerta / Retração Leve<br>≥ 0% e ≤ 5%: Boa / Estável<br>&gt; 5%: Excelente / Alta Eficiência</span>
                   <span class="kpi-tooltip__exemplo">O ano anterior é consultado mesmo quando estiver fora do intervalo escolhido. Sem ano anterior ou base positiva, a taxa aparece como —.</span>
                 </span>
               </span>
             </div>
             <strong id="kpiConcluintes" data-kpi class="card__valor ">—</strong>
+            <span id="kpiConcluintesNivel" class="card__nivel" hidden></span>
           </div>
           <div class="card card--barras">
             <div class="card__cabecalho">
@@ -146,10 +152,24 @@
         </section>
         <p class="dashboard-nota">A relação entre concluintes e ingressantes compara totais do mesmo ano. Não representa o acompanhamento de uma turma nem uma taxa de evasão.</p>
         <h2 id="tituloAreas" class="grafico__titulo">Ingressantes e concluintes por área no ano de referência</h2>
-        <section class="grafico grafico--alto" aria-label="Ingressantes e concluintes por área">
-          <canvas id="graficoAreas" role="img" aria-label="Ingressantes e concluintes por área" hidden></canvas>
+        <section class="grafico grafico--areas" aria-label="Ingressantes e concluintes por área">
+          <div class="grafico__rolagem" tabindex="0" role="region" aria-label="Gráfico por área, com rolagem para consultar todas as categorias">
+            <div class="grafico__area">
+              <canvas id="graficoAreas" role="img" aria-label="Barras horizontais de ingressantes e concluintes por área. Nomes completos e contagens disponíveis na tabela a seguir." hidden></canvas>
+            </div>
+          </div>
           <p id="graficoVazio" class="grafico__vazio" hidden></p>
         </section>
+        <details id="detalhesAreas" class="dashboard-dados" hidden>
+          <summary>Consultar nomes completos e contagens por área</summary>
+          <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Contagens por área">
+            <table class="tabela">
+              <caption class="visualmente-oculto">Ingressantes e concluintes por área no ano analisado</caption>
+              <thead><tr><th scope="col">Área de conhecimento</th><th scope="col">Ingressantes</th><th scope="col">Concluintes</th></tr></thead>
+              <tbody id="dadosAreas"></tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </main>
   </div>

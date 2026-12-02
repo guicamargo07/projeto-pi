@@ -45,7 +45,8 @@
                 </svg>
                 Suporte
             </a>
-            <a href="#" class="menu__item menu__item--principal">
+            <a href="/suporteAdm.html" class="menu__item menu__item--sub" data-suporte-adm hidden>Suporte ADM</a>
+            <a href="./pages/usuario/configUsu.html" class="menu__item menu__item--principal">
                 <svg class="icone" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="3" />
                     <path
@@ -86,6 +87,7 @@
                         required></textarea>
                 </div>
 
+                <p id="chamadoMensagem" class="suporte-estado" role="status" aria-live="polite"></p>
                 <div class="acoes">
                     <a href="suporte.html" class="botao">Cancelar</a>
                     <button type="submit" class="botao botao--primario">Enviar chamado</button>
@@ -94,67 +96,8 @@
 
         </main>
     </div>
-    <script>
-        (() => {
-            const usuarioDashboard = JSON.parse(sessionStorage.getItem("usuario"));
-            const fotoPerfilDashboard = document.getElementById("fotoPerfilDashboard");
-
-            if (usuarioDashboard?.foto) {
-                fotoPerfilDashboard.src = `/imgs/${usuarioDashboard.foto}.png`;
-            }
-
-            document.getElementById("logoutDashboard")?.addEventListener("click", (evento) => {
-                evento.preventDefault();
-                logout();
-            });
-        })();
-
-        document.getElementById("formChamado").addEventListener("submit", async (e) => {
-            e.preventDefault();
-
-            const botaoEnviar = e.currentTarget.querySelector('button[type="submit"]');
-            if (botaoEnviar.disabled) return;
-
-            const usuario = JSON.parse(sessionStorage.getItem("usuario"));
-
-            if (!usuario || !usuario.idUsuario) {
-                alert("Sessão expirada. Faça login novamente.");
-                window.location.href = "/pages/usuario/login.html";
-                return;
-            }
-
-            botaoEnviar.disabled = true;
-
-            try {
-                const resposta = await fetch("/chamados/abrir", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        assuntoServer: document.getElementById("assunto").value,
-                        categoriaServer: document.getElementById("categoria").value,
-                        descricaoServer: document.getElementById("descricao").value,
-                        idUsuarioServer: usuario.idUsuario
-                    })
-                });
-                const dados = await resposta.json().catch(() => null);
-
-                if (!resposta.ok) {
-                    alert(dados?.mensagem || "Não foi possível enviar o chamado. Tente novamente.");
-                    console.error("Erro ao enviar chamado:", resposta.status);
-                    return;
-                }
-
-                alert("Chamado enviado com sucesso! O time de suporte entrará em contato");
-                window.location.href = "suporte.html";
-            } catch (erro) {
-                console.error("Erro ao enviar chamado:", erro);
-                alert("Erro de conexão com o servidor.");
-            } finally {
-                botaoEnviar.disabled = false;
-            }
-        });
-    </script>
     <script src="js/backIni/sessionStorage.js"></script>
+    <script src="js/suporte.js"></script>
 </body>
 
 </html>

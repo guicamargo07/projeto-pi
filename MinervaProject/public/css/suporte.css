@@ -96,7 +96,7 @@
   font-weight: 800;
   letter-spacing: 1px;
 }
-.chamado__status--aberto  { color: var(--status-alerta); }
+.chamado__status--aberto  { color: #78500B; }
 .chamado__status--fechado { color: var(--status-bom); }
 
 /* botões */
@@ -193,8 +193,53 @@
   color: var(--cor-primaria-clara);
 }
 
+/* Histórico e atendimento administrativo compartilham os componentes de suporte. */
+.chamados__mensagem { padding: 18px; overflow-wrap: anywhere; }
+.chamado { grid-template-columns: 90px minmax(0, 1fr) 140px; }
+.chamado__assunto, .chamado__solicitante, .chamado__descricao, .chamado__data, .chamado__aviso { min-width: 0; overflow-wrap: anywhere; }
+.chamado__data { grid-column: 2 / -1; color: var(--cor-primaria-clara); font-size: 0.8rem; }
+.chamado--adm { align-items: start; }
+.chamado--adm .chamado__assunto { font-weight: 600; }
+.chamado--adm .chamado__data { grid-column: 1 / -1; }
+.chamado__solicitante, .chamado__descricao, .chamado__acoes, .chamado__aviso { grid-column: 1 / -1; }
+.chamado__solicitante { font-size: 0.9rem; }
+.chamado__descricao summary { cursor: pointer; min-height: 36px; font-weight: 500; }
+.chamado__descricao p { white-space: pre-wrap; padding-top: 8px; }
+.chamado__acoes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.chamado__acoes .form__grupo { flex: 1 1 220px; min-width: 0; }
+.chamado__acoes .botao { min-width: 0; min-height: 44px; letter-spacing: normal; }
+.chamado__aviso { font-size: 0.85rem; }
+.botao:disabled { opacity: 0.6; cursor: wait; }
+.botao--perigo { color: var(--cor-erro); border-color: var(--cor-erro); }
+.suporte-estado { margin: 12px 0; color: var(--cor-primaria-clara); overflow-wrap: anywhere; }
+.cabecalho { flex-wrap: wrap; }
+.cabecalho > div { flex: 1 1 320px; }
+.cabecalho > .botao { flex-shrink: 0; }
+.confirmacao { width: min(540px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; margin: auto; padding: 24px; border: 1px solid var(--cor-borda); border-radius: var(--raio-card); background: var(--cor-superficie); color: var(--cor-texto); box-shadow: var(--sombra-padrao); }
+.confirmacao::backdrop { background: rgba(0, 0, 0, 0.55); }
+.confirmacao p { overflow-wrap: anywhere; }
+.confirmacao .acoes { margin-top: 20px; }
+.confirmacao .botao { min-width: 0; }
+.form__campo { min-width: 0; }
+
+/* A área administrativa mantém os componentes e a identidade do suporte. */
+.sidebar--adm .menu__item--sair {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar--adm .menu__item--sair:hover { background: rgba(255, 255, 255, 0.08); }
+.suporte-adm .cabecalho .titulo { margin-bottom: 8px; }
+.suporte-adm .subtitulo { max-width: 65ch; margin-bottom: 0; font-size: 1rem; }
+.suporte-adm .chamados { border-radius: var(--raio-card); }
+.suporte-adm .botao, .suporte-adm .form__campo { border-radius: var(--raio-controle); }
+
 /* responsividade */
 @media (max-width: 700px) {
+  .sidebar--adm .menu__item--sair { width: auto; }
   .chamado {
     grid-template-columns: 1fr auto;
     row-gap: 4px;
@@ -204,7 +249,13 @@
     grid-column: 1 / -1;
     grid-row: 2;
   }
+  .chamado__status { grid-column: 2; grid-row: 1; text-align: right; }
+  .chamado__data { grid-column: 1 / -1; }
+  .chamado__acoes { flex-direction: column; align-items: stretch; }
+  .chamado__acoes .form__grupo { flex-basis: auto; }
+  .confirmacao { padding: 18px; }
   .botao {
     width: 100%;
+    min-width: 0;
   }
 }

@@ -45,6 +45,7 @@
                 </svg>
                 Suporte
             </a>
+            <a href="/suporteAdm.html" class="menu__item menu__item--sub" data-suporte-adm hidden>Suporte ADM</a>
             <a href="./pages/usuario/configUsu.html" class="menu__item menu__item--principal">
                 <svg class="icone" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="3" />
@@ -87,7 +88,8 @@
 
             <h2 class="secao__titulo">Meu histórico de chamados</h2>
 
-            <section class="chamados" id="listaChamados"></section>
+            <section class="chamados" id="listaChamados" aria-label="Meu histórico de chamados" aria-live="polite"></section>
+            <button type="button" class="botao" id="tentarChamados" hidden>Tentar novamente</button>
             
             <div class="acoes">
                 <a href="abrirChamado.html" class="botao botao--primario">Abrir novo chamado</a>
@@ -96,73 +98,8 @@
         </main>
     </div>
 
-    <script>
-        (() => {
-            const usuarioDashboard = JSON.parse(sessionStorage.getItem("usuario"));
-            const fotoPerfilDashboard = document.getElementById("fotoPerfilDashboard");
-
-            if (usuarioDashboard?.foto) {
-                fotoPerfilDashboard.src = `/imgs/${usuarioDashboard.foto}.png`;
-            }
-
-            document.getElementById("logoutDashboard").addEventListener("click", (evento) => {
-                evento.preventDefault();
-                logout();
-            });
-        })();
-        function escaparHtml(texto) {
-    const div = document.createElement("div");
-    div.textContent = texto;
-    return div.innerHTML;
-}
-
-function carregarChamados() {
-    const usuario = JSON.parse(sessionStorage.getItem("usuario"));
-    const lista = document.getElementById("listaChamados");
-
-    if (!usuario || !usuario.idUsuario) {
-        lista.innerHTML = "<p>Faça login para ver seus chamados.</p>";
-        return;
-    }
-
-    fetch(`/chamados/listar/${usuario.idUsuario}`)
-        .then((resposta) => {
-            if (!resposta.ok) {
-                throw new Error("Erro " + resposta.status);
-            }
-            return resposta.json();
-        })
-        .then((chamados) => {
-            if (chamados.length == 0) {
-                lista.innerHTML = "<p>Você ainda não abriu nenhum chamado.</p>";
-                return;
-            }
-
-            lista.innerHTML = "";
-
-            chamados.forEach((chamado) => {
-                const fechado = chamado.sts == 3 || chamado.sts == 4;
-                const classe = fechado ? "fechado" : "aberto";
-                const texto = fechado ? "FECHADO" : "ABERTO";
-
-                lista.innerHTML += `
-                    <a class="chamado">
-                        <span class="chamado__numero">#${chamado.idChamado}</span>
-                        <span class="chamado__assunto">${escaparHtml(chamado.titulo)}</span>
-                        <span class="chamado__status chamado__status--${classe}">${texto}</span>
-                    </a>
-                `;
-            });
-        })
-        .catch((erro) => {
-            console.log(erro);
-            lista.innerHTML = "<p>Não foi possível carregar seus chamados.</p>";
-        });
-}
-
-carregarChamados();
-    </script>
     <script src="js/backIni/sessionStorage.js"></script>
+    <script src="js/suporte.js"></script>
 </body>
 
 </html>

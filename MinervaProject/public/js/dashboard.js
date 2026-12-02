@@ -18,6 +18,12 @@
   let opcoes = null;
   let grafico = null;
   let requisicao = null;
+  const escalasKpi = {
+    kpiOcupacao: [[50, false, "critico", "Crítica / Ruim"], [70, false, "alerta", "Alerta / Regular"], [90, true, "bom", "Boa / Saudável"], [Infinity, true, "excelente", "Excelente"]],
+    kpiCrescimento: [[0, false, "critico", "Crítica / Retração"], [3, false, "alerta", "Estagnação"], [10, true, "bom", "Boa / Sustentável"], [Infinity, true, "excelente", "Excelente / Expansão"]],
+    kpiConcluintes: [[-5, false, "critico", "Crítica / Queda Acentuada"], [0, false, "alerta", "Alerta / Retração Leve"], [5, true, "bom", "Boa / Estável"], [Infinity, true, "excelente", "Excelente / Alta Eficiência"]],
+    kpiInteresse: [[1, false, "critico", "Crítica / Ruim"], [2, false, "alerta", "Alerta / Baixa"], [5, true, "bom", "Boa / Saudável"], [Infinity, true, "excelente", "Excelente"]]
+  };
 
   function valorNumerico(valor) {
     if (valor === null || valor === undefined || valor === "") return null;
@@ -45,6 +51,25 @@
     if (!elemento) return;
     elemento.textContent = formatar(valor, percentual, sinal);
     colorir(elemento, sinal ? valor : null);
+    classificarKpi(elemento, valor);
+  }
+
+  function classificarKpi(elemento, valor) {
+    const rotulo = porId(`${elemento.id}Nivel`);
+    if (!rotulo) return;
+    const numerico = valorNumerico(valor);
+    const faixa = numerico === null ? null : escalasKpi[elemento.id]?.find(([limite, inclusivo]) =>
+      inclusivo ? numerico <= limite : numerico < limite);
+    // A classificação usa o valor original, antes da formatação do número.
+    delete elemento.dataset.nivel;
+    delete rotulo.dataset.nivel;
+    rotulo.textContent = "";
+    rotulo.hidden = !faixa;
+    if (faixa) {
+      colorir(elemento, null);
+      elemento.dataset.nivel = rotulo.dataset.nivel = faixa[2];
+      rotulo.textContent = faixa[3];
+    }
   }
 
   function preencherSelect(select, itens, obterValor, obterNome, titulo) {
@@ -119,6 +144,7 @@
     document.querySelectorAll("[data-kpi]").forEach((elemento) => {
       elemento.textContent = "—";
       colorir(elemento, null);
+      classificarKpi(elemento, null);
     });
     const detalhe = porId("publicoDetalhe");
     if (detalhe) detalhe.textContent = "";
@@ -137,6 +163,10 @@
     destruirGrafico();
     const vazio = porId("graficoVazio");
     if (vazio) vazio.hidden = true;
+    const dadosAreas = porId("dadosAreas");
+    if (dadosAreas) dadosAreas.replaceChildren();
+    const detalhesAreas = porId("detalhesAreas");
+    if (detalhesAreas) detalhesAreas.hidden = true;
   }
 
   async function obterJson(url, signal) {
@@ -198,6 +228,27 @@
     }
     const canvas = porId(id);
     canvas.hidden = false;
+    const horizontal = id === "graficoAreas";
+    const ajustarAltura = (largura) => {
+      if (!horizontal) return;
+      const altura = Math.max(300, rotulos.length * (largura < 650 ? 76 : 60) + 80);
+      canvas.parentElement.style.height = `${altura}px`;
+    };
+    ajustarAltura(canvas.parentElement.clientWidth);
+    const abreviarArea = function (indice) {
+      const nome = String(this.getLabelForValue(indice));
+      const limite = this.chart.width < 650 ? 24 : 38;
+      const palavras = nome.split(/\s+/).flatMap(palavra => palavra.match(new RegExp(`.{1,${limite}}`, "gu")) || []);
+      const linhas = [""];
+      for (const palavra of palavras) {
+        const ultima = linhas.length - 1;
+        if (linhas[ultima] && `${linhas[ultima]} ${palavra}`.length > limite) linhas.push(palavra);
+        else linhas[ultima] = `${linhas[ultima]} ${palavra}`.trim();
+      }
+      return linhas.length > 3 ? [...linhas.slice(0, 2), `${linhas[2].slice(0, limite - 1)}…`] : linhas;
+    };
+    const contagens = { beginAtZero: true, ticks: { color: "#59534E", font: { family: "Poppins", size: 12 }, precision: 0,
+      maxTicksLimit: horizontal ? 5 : 6, callback: (valor) => inteiro.format(valor) }, grid: { color: "#E4DFD7" } };
     grafico = new Chart(canvas, {
       type: tipo,
       data: { labels: rotulos, datasets: conjuntos },
@@ -205,13 +256,29 @@
         responsive: true,
         maintainAspectRatio: false,
         spanGaps: false,
+        indexAxis: horizontal ? "y" : "x",
+        onResize: (_grafico, tamanho) => ajustarAltura(tamanho.width),
+        layout: { padding: { top: 8, right: 12, bottom: 8 } },
+        interaction: { mode: "index", axis: horizontal ? "y" : "x", intersect: false },
         plugins: {
-          legend: { display: tipo === "bar", labels: { font: { family: "Poppins" } } },
-          tooltip: { callbacks: { label: (contexto) => `${contexto.dataset.label}: ${formatar(contexto.parsed.y)}` } }
+          legend: { display: tipo === "bar", position: "top", labels: { color: "#2E2E2E", padding: 18, font: { family: "Poppins", size: 12 } } },
+          tooltip: { backgroundColor: "#1A1A1A", titleColor: "#FFFFFF", bodyColor: "#FFFFFF", padding: 12,
+            titleFont: { size: 13 }, bodyFont: { size: 13 }, callbacks: {
+              title: (itens) => {
+                const titulo = String(rotulos[itens[0]?.dataIndex] ?? "");
+                return (titulo.match(/.{1,45}(?:\s|$)|.{1,45}/g) || [titulo]).map(linha => linha.trim());
+              },
+              label: (contexto) => `${contexto.dataset.label}: ${formatar(horizontal ? contexto.parsed.x : contexto.parsed.y)}`
+            } }
         },
-        scales: {
-          y: { beginAtZero: true, ticks: { precision: 0, callback: (valor) => inteiro.format(valor) }, grid: { color: "#E4DFD7" } },
-          x: { grid: { display: false }, ticks: { font: { family: "Poppins" } } }
+        scales: horizontal ? {
+          x: { ...contagens, position: "top", title: { display: true, text: "Quantidade de alunos", color: "#59534E" } },
+          y: { grid: { display: false }, ticks: { autoSkip: false, color: "#2E2E2E", padding: 8,
+            font: { family: "Poppins", size: 12 }, callback: abreviarArea } }
+        } : {
+          y: { ...contagens, title: { display: true, text: "Matrículas", color: "#59534E" } },
+          x: { grid: { display: false }, ticks: { color: "#59534E", padding: 10, maxRotation: 0,
+            maxTicksLimit: Math.max(2, Math.floor(canvas.parentElement.clientWidth / 70)), font: { family: "Poppins", size: 13, weight: "500" } } }
         }
       }
     });
@@ -228,7 +295,7 @@
     const linhas = Array.isArray(dados.matriculas) ? dados.matriculas : [];
     desenharGrafico("graficoMatriculas", "line", linhas.map((item) => item.ano), [{
       label: "Matrículas", data: linhas.map((item) => valorNumerico(item.matriculas)),
-      borderColor: "#D4A94C", backgroundColor: "#D4A94C", borderWidth: 3, pointRadius: 4, tension: 0
+      borderColor: "#8A641E", backgroundColor: "#D4A94C", borderWidth: 3, pointRadius: 5, pointHoverRadius: 7, tension: 0
     }]);
   }
 
@@ -266,6 +333,14 @@
     kpi("kpiConcluintes", dados.kpis?.crescimentoConcluintes, true, true);
     mostrarSegmentos(Array.isArray(dados.segmentos) ? dados.segmentos : []);
     const areas = Array.isArray(dados.areas) ? dados.areas : [];
+    const corpo = porId("dadosAreas");
+    for (const area of areas) {
+      const linha = corpo.insertRow();
+      linha.insertCell().textContent = area.area;
+      linha.insertCell().textContent = formatar(area.ingressantes);
+      linha.insertCell().textContent = formatar(area.concluintes);
+    }
+    porId("detalhesAreas").hidden = !areas.length;
     desenharGrafico("graficoAreas", "bar", areas.map((item) => item.area), [
       { label: "Ingressantes", data: areas.map((item) => valorNumerico(item.ingressantes)), backgroundColor: "#59534E", borderRadius: 4 },
       { label: "Concluintes", data: areas.map((item) => valorNumerico(item.concluintes)), backgroundColor: "#D4A94C", borderRadius: 4 }
@@ -435,6 +510,11 @@
     porId("paginaSeguinte").addEventListener("click", () => { paginaMercados++; renderizarMercados(); });
   }
   formulario.addEventListener("submit", (evento) => { evento.preventDefault(); carregarDados(); });
+  porId("dashboardRecolher").addEventListener("click", (evento) => {
+    campos.hidden = !campos.hidden;
+    evento.currentTarget.setAttribute("aria-expanded", String(!campos.hidden));
+    evento.currentTarget.textContent = campos.hidden ? "Expandir filtros" : "Recolher filtros";
+  });
   porId("dashboardLimpar").addEventListener("click", () => { limparFiltros(); carregarDados(); });
   porId("dashboardTentar").addEventListener("click", () => opcoes ? carregarDados() : iniciar());
 
@@ -444,10 +524,5 @@
       porId("fotoPerfilDashboard").src = `/imgs/${usuario.foto}.png`;
     }
   } catch { /* A foto padrão permanece quando a sessão está inválida. */ }
-  porId("logoutDashboard").addEventListener("click", (evento) => {
-    evento.preventDefault();
-    if (typeof logout === "function") logout();
-  });
-
   iniciar();
 })();

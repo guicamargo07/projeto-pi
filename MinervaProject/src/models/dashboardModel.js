@@ -49,13 +49,41 @@ async function fonteDoPainel(painel) {
         // Instalações anteriores podem ainda não ter as tabelas dedicadas.
         if (erro.code !== "ER_NO_SUCH_TABLE" && erro.errno !== 1146) throw erro;
     }
-    return { nome: dedicada ? tabela : "dadosCurso", dedicada };
+    if (dedicada) return { nome: tabela, dedicada: true };
+    // Só usa resumos completos, da mesma versão da carga confirmada pelo importador.
+    let resumida = false;
+    try {
+        const [resumo] = await database.executar(
+            "SELECT 1 AS disponivel FROM dashboardResumoControle r CROSS JOIN (" +
+            "SELECT COUNT(*) AS arquivos, COALESCE(SUM(ultimaLinha), 0) AS linhas, " +
+            "COALESCE(SUM(concluida), 0) AS concluidas, MAX(atualizadoEm) AS ultimaImportacao FROM importacaoCenso) carga " +
+            "WHERE r.id = 1 AND r.atualizadoEm IS NOT NULL AND r.arquivos = carga.arquivos " +
+            "AND r.linhas = carga.linhas AND r.concluidas = carga.concluidas " +
+            "AND r.ultimaImportacao <=> carga.ultimaImportacao " +
+            "AND r.ultimoIdDadosCurso = (SELECT COALESCE(MAX(idDadosCurso), 0) FROM dadosCurso)", []);
+        resumida = numero(resumo && resumo.disponivel) === 1;
+    } catch (erro) {
+        if (erro.code !== "ER_NO_SUCH_TABLE" && erro.errno !== 1146) throw erro;
+    }
+    return { nome: "dadosCurso", dedicada: false, resumida };
 }
 
 function estrutura(fonte) {
+    if (fonte.resumida) return {
+        modalidade: "d.modalidadeEnsino", area: "d.areaGeral", areaAgrupamento: "d.areaGeral",
+        curso: "d.fkCurso", nomeCurso: "d.nomeCurso", areaCurso: "d.areaGeral",
+        instituicao: "d.idInstituicao", codigoIes: "d.codigoIes", localizacao: "d.idLocalizacao",
+        municipio: "d.municipio", uf: "d.uf", regiao: "d.regiao",
+        from: " FROM vw_dashboard_cursos d"
+    };
     const localizacao = fonte.dedicada ? "COALESCE(d.fkLocalizacao, i.fkLocalizacao)" : "i.fkLocalizacao";
     return {
         modalidade: fonte.dedicada ? "d.modalidadeEnsino" : "c.modalidadeEnsino",
+        area: fonte.nome === "dashRetencao" ? "COALESCE(d.areaGeral, c.areaGeral)" : "c.areaGeral",
+        areaAgrupamento: fonte.nome === "dashRetencao" ? "d.areaGeral" : "c.areaGeral",
+        curso: "c.idCurso", nomeCurso: "c.nomeCurso", areaCurso: "c.areaGeral",
+        instituicao: "i.idInstituicao", codigoIes: "i.codigoIes", localizacao: "l.idLocalizacao",
+        municipio: "l.municipio", uf: "l.uf", regiao: "l.regiao",
         from: " FROM " + fonte.nome + " d" +
             " LEFT JOIN curso c ON c.idCurso = d.fkCurso" +
             " LEFT JOIN instituicao i ON i.idInstituicao = c.fkInstituicao" +
@@ -66,10 +94,10 @@ function estrutura(fonte) {
 function condicoes(fonte, filtros, anos) {
     const partes = [];
     const params = [];
+    const base = estrutura(fonte);
     const campos = {
-        regiao: "l.regiao", uf: "l.uf", localizacao: "l.idLocalizacao",
-        modalidade: estrutura(fonte).modalidade, curso: "c.idCurso",
-        area: fonte.nome === "dashRetencao" ? "COALESCE(d.areaGeral, c.areaGeral)" : "c.areaGeral"
+        regiao: base.regiao, uf: base.uf, localizacao: base.localizacao,
+        modalidade: base.modalidade, curso: base.curso, area: base.area
     };
     for (const [campo, coluna] of Object.entries(campos)) {
         if (filtros[campo] !== undefined) {
@@ -80,7 +108,7 @@ function condicoes(fonte, filtros, anos) {
     if (filtros.idsGeograficos !== undefined) {
         if (!filtros.idsGeograficos.length) partes.push("1 = 0");
         else {
-            partes.push("l.idLocalizacao IN (" + filtros.idsGeograficos.map(() => "?").join(", ") + ")");
+            partes.push(base.localizacao + " IN (" + filtros.idsGeograficos.map(() => "?").join(", ") + ")");
             params.push(...filtros.idsGeograficos);
         }
     }
@@ -118,18 +146,27 @@ async function prepararGeografia(filtros) {
 
 async function filtros(painel = "geral", opcoes = {}) {
     const fonte = await fonteDoPainel(painel);
-    const base = estrutura(fonte);
-    const expressaoArea = fonte.nome === "dashRetencao" ? "COALESCE(d.areaGeral, c.areaGeral)" : "c.areaGeral";
+    // O catálogo precisa apenas da presença de cada curso, não de todos os seus
+    // registros/anos. O índice por fkCurso elimina duplicatas antes dos joins.
+    const base = estrutura(fonte.dedicada ? fonte : {
+        nome: "(SELECT DISTINCT fkCurso FROM " + (fonte.resumida ? "dashboardResumoCurso" : "dadosCurso") + ")",
+        dedicada: false
+    });
+    const expressaoArea = base.area;
     const consultaCursos = opcoes.compacto
         ? database.executar("SELECT DISTINCT " + expressaoArea + " AS area" + base.from +
             " WHERE " + expressaoArea + " IS NOT NULL ORDER BY area", [])
-        : database.executar("SELECT DISTINCT c.idCurso, c.nomeCurso, c.areaGeral, i.codigoIes, l.municipio, l.uf, " +
+        : database.executar("SELECT DISTINCT " + base.curso + " AS idCurso, " + base.nomeCurso + " AS nomeCurso, " +
+            base.areaCurso + " AS areaGeral, " + base.codigoIes + " AS codigoIes, " +
+            base.municipio + " AS municipio, " + base.uf + " AS uf, " +
             base.modalidade + " AS modalidade" + base.from +
-            " WHERE c.idCurso IS NOT NULL ORDER BY c.nomeCurso, c.idCurso", []);
+            " WHERE " + base.curso + " IS NOT NULL ORDER BY nomeCurso, idCurso", []);
     const [anos, locais, cursos, modalidades, importacao] = await Promise.all([
-        consultar(fonte, "DISTINCT d.anoCenso AS ano", {}, null, " ORDER BY ano"),
-        database.executar("SELECT DISTINCT l.idLocalizacao, l.municipio, l.uf, l.regiao" +
-            base.from + " WHERE l.idLocalizacao IS NOT NULL ORDER BY l.regiao, l.uf, l.municipio, l.idLocalizacao", []),
+        database.executar("SELECT DISTINCT anoCenso AS ano FROM " +
+            (fonte.resumida ? "dashboardResumoAnual" : fonte.nome) + " ORDER BY ano", []),
+        database.executar("SELECT DISTINCT " + base.localizacao + " AS idLocalizacao, " + base.municipio + " AS municipio, " +
+            base.uf + " AS uf, " + base.regiao + " AS regiao" + base.from +
+            " WHERE " + base.localizacao + " IS NOT NULL ORDER BY regiao, uf, municipio, idLocalizacao", []),
         consultaCursos,
         database.executar("SELECT DISTINCT " + base.modalidade + " AS modalidade" +
             base.from + " WHERE " + base.modalidade + " IN (1, 2) ORDER BY modalidade", []),
@@ -179,7 +216,8 @@ async function contextoDoPainel(painel, filtrosAplicados) {
     const fonte = await fonteDoPainel(painel);
     const filtrosPreparados = await prepararGeografia(filtrosAplicados);
     const [limites = {}] = await database.executar(
-        "SELECT MIN(anoCenso) AS anoMinimo, MAX(anoCenso) AS anoMaximo FROM " + fonte.nome, []);
+        "SELECT MIN(anoCenso) AS anoMinimo, MAX(anoCenso) AS anoMaximo FROM " +
+        (fonte.resumida ? "dashboardResumoAnual" : fonte.nome), []);
     let anoFim = filtrosAplicados.anoFim ?? ANO_FINAL_PADRAO;
     let anoInicio = filtrosAplicados.anoInicio ?? Math.min(numero(limites.anoMinimo) ?? anoFim, anoFim);
     if (anoInicio === null) anoInicio = anoFim;
@@ -212,17 +250,29 @@ async function contextoDoPainel(painel, filtrosAplicados) {
         "O público predominante considera as faixas etárias predominantes em cada registro consolidado; esta fonte não contém a distribuição etária completa.");
     if (fonte.dedicada && painel === "expansao") observacoes.push(
         "A quantidade de instituições soma os totais consolidados; uma instituição pode aparecer mais de uma vez em recortes sobrepostos.");
-    return { fonte: fonte.nome, dedicada: fonte.dedicada, anoInicio, anoFim, anoParcial, observacoes, filtros: filtrosPreparados };
+    return { fonte: fonte.nome, dedicada: fonte.dedicada, resumida: fonte.resumida,
+        anoInicio, anoFim, anoParcial, observacoes, filtros: filtrosPreparados };
 }
 
 function fonteDoContexto(contexto) {
-    return { nome: contexto.fonte, dedicada: contexto.dedicada };
+    return { nome: contexto.fonte, dedicada: contexto.dedicada, resumida: contexto.resumida };
 }
 
 function resumoAnual(contexto, painel) {
     if (contexto.anoInicio === null || contexto.anoFim === null) return Promise.resolve([]);
     const fonte = fonteDoContexto(contexto);
-    const campos = ["d.anoCenso AS ano", "COUNT(*) AS registros"];
+    const base = estrutura(fonte);
+    const inicioConsulta = painel === "expansao" ? contexto.anoInicio : Math.min(contexto.anoInicio, contexto.anoFim - 1);
+    // Sem recorte por dimensão, cada ano já está pronto: nenhuma soma da base detalhada.
+    const temRecorte = ["regiao", "uf", "localizacao", "modalidade", "curso", "area", "idsGeograficos"]
+        .some(campo => contexto.filtros[campo] !== undefined);
+    if (fonte.resumida && !temRecorte) {
+        const campos = ["anoCenso AS ano", "registros", "vagasOfertadas AS vagas", "ingressantes", "matriculas",
+            "concluintes", "inscritos", "instituicoes", ...FAIXAS.map(([apelido, coluna]) => coluna + " AS " + apelido)];
+        return database.executar("SELECT " + campos.join(", ") +
+            " FROM dashboardResumoAnual WHERE anoCenso BETWEEN ? AND ? ORDER BY anoCenso", [inicioConsulta, contexto.anoFim]);
+    }
+    const campos = ["d.anoCenso AS ano", (fonte.resumida ? "SUM(d.registros)" : "COUNT(*)") + " AS registros"];
     if (painel === "geral") {
         campos.push("SUM(d.vagasOfertadas) AS vagas", "SUM(d.ingressantes) AS ingressantes", "SUM(d.matriculas) AS matriculas");
         if (!fonte.dedicada) FAIXAS.forEach(([apelido, coluna]) => campos.push("SUM(d." + coluna + ") AS " + apelido));
@@ -231,11 +281,12 @@ function resumoAnual(contexto, painel) {
     } else {
         campos.push("SUM(d.vagasOfertadas) AS vagas", "SUM(d.inscritos) AS inscritos", "SUM(d.matriculas) AS matriculas");
         if (fonte.dedicada) campos.push("SUM(d.qtdInstituicoes) AS instituicoes");
-        else campos.push("CASE WHEN COUNT(d.vagasOfertadas) = 0 THEN NULL ELSE COUNT(DISTINCT CASE " +
-            "WHEN d.vagasOfertadas > 0 THEN CASE WHEN i.codigoIes > 0 THEN CONCAT('codigo:', i.codigoIes) " +
-            "ELSE CONCAT('registro:', i.idInstituicao) END END) END AS instituicoes");
+        else campos.push("CASE WHEN " + (fonte.resumida ? "SUM(d.registrosComVagas)" : "COUNT(d.vagasOfertadas)") +
+            " = 0 THEN NULL ELSE COUNT(DISTINCT CASE WHEN " +
+            (fonte.resumida ? "d.registrosComOferta" : "d.vagasOfertadas") + " > 0 THEN CASE WHEN " +
+            base.codigoIes + " > 0 THEN CONCAT('codigo:', " + base.codigoIes + ") " +
+            "ELSE CONCAT('registro:', " + base.instituicao + ") END END) END AS instituicoes");
     }
-    const inicioConsulta = painel === "expansao" ? contexto.anoInicio : Math.min(contexto.anoInicio, contexto.anoFim - 1);
     return consultar(fonte, campos.join(", "), contexto.filtros, [inicioConsulta, contexto.anoFim], " GROUP BY d.anoCenso ORDER BY d.anoCenso");
 }
 
@@ -319,7 +370,7 @@ async function retencao(filtrosAplicados = {}) {
     const contexto = await contextoDoPainel("retencao", filtrosAplicados);
     const fonte = fonteDoContexto(contexto);
     const modalidade = estrutura(fonte).modalidade;
-    const area = fonte.dedicada ? "d.areaGeral" : "c.areaGeral";
+    const area = estrutura(fonte).areaAgrupamento;
     const tarefas = [resumoAnual(contexto, "retencao")];
     if (contexto.anoFim !== null) {
         const anos = [contexto.anoFim, contexto.anoFim];
@@ -367,17 +418,18 @@ function montarExpansao(contexto, anuais, linhas = []) {
 async function expansao(filtrosAplicados = {}) {
     const contexto = await contextoDoPainel("expansao", filtrosAplicados);
     const fonte = fonteDoContexto(contexto);
-    const modalidade = estrutura(fonte).modalidade;
+    const base = estrutura(fonte);
+    const modalidade = base.modalidade;
     const tarefas = [resumoAnual(contexto, "expansao")];
     if (contexto.anoFim !== null) {
         // Somente os dois extremos são comparados; ausência de um extremo continua sendo null.
         const where = condicoes(fonte, contexto.filtros);
         tarefas.push(database.executar(
-            "SELECT l.municipio, l.uf, d.anoCenso AS ano, " + modalidade + " AS modalidade, " +
+            "SELECT " + base.municipio + " AS municipio, " + base.uf + " AS uf, d.anoCenso AS ano, " + modalidade + " AS modalidade, " +
             "SUM(d.matriculas) AS matriculas, SUM(d.inscritos) AS inscritos, SUM(d.vagasOfertadas) AS vagas" +
             estrutura(fonte).from + where.sql + (where.sql ? " AND " : " WHERE ") +
-            "d.anoCenso IN (?, ?) GROUP BY l.municipio, l.uf, d.anoCenso, " + modalidade +
-            " ORDER BY l.municipio, l.uf, d.anoCenso, modalidade",
+            "d.anoCenso IN (?, ?) GROUP BY " + base.municipio + ", " + base.uf + ", d.anoCenso, " + modalidade +
+            " ORDER BY municipio, uf, d.anoCenso, modalidade",
             [...where.params, contexto.anoInicio, contexto.anoFim]));
     }
     const [anuais, mercados = []] = await Promise.all(tarefas);

@@ -2,6 +2,9 @@ var express = require("express");
 var router = express.Router();
 
 var usuarioController = require("../controllers/usuarioController");
+var autenticacao = require("../middleware/autenticacao");
+
+router.use(autenticacao.mesmaOrigem);
 
 router.post("/cadastrar", function (req, res) {
     usuarioController.cadastrar(req, res);
@@ -10,6 +13,10 @@ router.post("/cadastrar", function (req, res) {
 router.post("/autenticar", function (req, res) {
     usuarioController.autenticar(req, res);
 });
+
+router.post("/sair", usuarioController.sair);
+router.use(autenticacao.exigirSessao);
+router.get("/sessao", usuarioController.sessao);
 
 router.post("/salvarFoto", function (req, res) {
     usuarioController.salvarFoto(req, res);

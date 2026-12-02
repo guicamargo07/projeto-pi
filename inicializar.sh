@@ -27,6 +27,8 @@ falhar() {
 verificar_arquivos() {
     local arquivo
     for arquivo in compose.yaml DB/Dockerfile DB/arquivos/001_script.sql DB/arquivos/002_importacao.sql \
+        DB/arquivos/003_suporte_adm.sql DB/arquivos/004_admin_padrao.sql \
+        DB/arquivos/005_dashboard_desempenho.sql \
         MinervaProject/Dockerfile MinervaProject/package.json \
         apachePoi/Dockerfile apachePoi/pom.xml "apachePoi/$WORKBOOK"; do
         [[ -f "$PROJECT_DIR/$arquivo" ]] || falhar "Arquivo necessario ausente: $PROJECT_DIR/$arquivo"
@@ -156,6 +158,9 @@ DB_PORT=$DB_PORT
 DB_DATABASE=MinervaDB
 DB_USER=minerva
 DB_PASSWORD=$senha_app
+SESSION_DURATION_MINUTES=480
+TRUST_PROXY=0
+SESSION_COOKIE_SECURE=false
 TZ=$TIMEZONE
 EOF
     cat > "$CONFIG_DIR/java.env" <<EOF
@@ -233,25 +238,36 @@ aplicar_migracao_importacao() {
 
 iniciar_servicos() {
     # Java fica no perfil jobs e nao e iniciado pelo up dos servicos permanentes.
+    # Node so fica disponivel depois das migracoes e do seed da conta ADM.
     compose up -d --no-build --pull never --wait --wait-timeout 360 db node
 }
 
 agendar_java() {
-    local atual comando
-    # O cron do Ubuntu nao suporta CRON_TZ. Ajustamos o fuso do host/daemon.
+    local atual comando entrada instalado
+    # O horario deve seguir o fuso local da EC2; CRON_TZ reforca isso nos cron
+    # que suportam a diretiva.
     sudo timedatectl set-timezone "$TIMEZONE"
     touch "$LOG_FILE"
     chmod 600 "$LOG_FILE"
     atual="$(sudo crontab -l 2>/dev/null || true)"
     printf -v comando '/bin/bash %q executar-java >> %s 2>&1' "$SCRIPT_FILE" "$LOG_FILE"
+    printf -v entrada '0 8 * * 5 %s # %s' "$comando" "$CRON_MARKER"
     {
-        printf '%s\n' "$atual" | sed \
-            -e "/^# BEGIN $CRON_MARKER\$/,/^# END $CRON_MARKER\$/d" \
-            -e "/# $CRON_MARKER\$/d"
+        printf '%s\n' "$atual" | awk -v marcador="$CRON_MARKER" -v script="$SCRIPT_FILE" '
+            $0 == "# BEGIN " marcador { dentro=1; next }
+            $0 == "# END " marcador { dentro=0; next }
+            dentro { next }
+            index($0, marcador) > 0 { next }
+            index($0, script) > 0 && $0 !~ /^[[:space:]]*#/ { next }
+            { print }
+        '
         printf '# BEGIN %s\nCRON_TZ=%s\nSHELL=/bin/sh\n' "$CRON_MARKER" "$TIMEZONE"
-        printf '0 8 * * 5 %s # %s\n' "$comando" "$CRON_MARKER"
+        printf '%s\n' "$entrada"
         printf '# END %s\n' "$CRON_MARKER"
     } | sudo crontab -
+    instalado="$(sudo crontab -l 2>/dev/null || true)"
+    grep -Fqx -- "$entrada" <<< "$instalado" \
+        || falhar 'Nao foi possivel confirmar o agendamento do Apache POI no crontab.'
     sudo systemctl restart "$CRON_SERVICE"
     printf 'Cron do root: sexta-feira, 08h00 (%s). Log: %s\n' "$TIMEZONE" "$LOG_FILE"
 }
@@ -308,7 +324,6 @@ main() {
         construir_imagens
         migrar_containers_legados
         iniciar_servicos
-        aplicar_migracao_importacao
         agendar_java
         printf 'Inicializacao concluida. Node: http://%s:8080; MySQL: %s:3306.\n' "$EC2_HOST" "$EC2_HOST"
         printf 'Para importar agora: sudo bash %q executar-java\n' "$SCRIPT_FILE"

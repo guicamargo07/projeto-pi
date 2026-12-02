@@ -1,4 +1,9 @@
-var mysql = require("mysql2");
+var mysql = require("mysql2/promise");
+
+function inteiroPositivo(valor, padrao) {
+    const numero = Number(valor);
+    return Number.isSafeInteger(numero) && numero > 0 ? numero : padrao;
+}
 
 // CONEXÃO DO BANCO MYSQL SERVER
 var mySqlConfig = {
@@ -6,32 +11,37 @@ var mySqlConfig = {
     database: process.env.DB_DATABASE,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT
+    port: process.env.DB_PORT,
+    waitForConnections: true,
+    connectionLimit: inteiroPositivo(process.env.DB_POOL_LIMIT, 10),
+    queueLimit: inteiroPositivo(process.env.DB_POOL_QUEUE_LIMIT, 100),
+    connectTimeout: 10000,
+    enableKeepAlive: true
 };
 
-function executar(instrucao, parametros = []) {
+// O pool abre conexões sob demanda e as devolve para reuso após cada consulta.
+var pool;
+
+async function executar(instrucao, parametros = []) {
 
     if (process.env.AMBIENTE_PROCESSO !== "producao" && process.env.AMBIENTE_PROCESSO !== "desenvolvimento") {
         console.log("\nO AMBIENTE (produção OU desenvolvimento) NÃO FOI DEFINIDO EM .env OU dev.env OU app.js\n");
-        return Promise.reject("AMBIENTE NÃO CONFIGURADO EM .env");
+        throw new Error("AMBIENTE NÃO CONFIGURADO EM .env");
     }
 
-    return new Promise(function (resolve, reject) {
-        var conexao = mysql.createConnection(mySqlConfig);
-        conexao.on('error', function (erro) {
-            conexao.destroy();
-            reject(erro);
-        });
-        conexao.query(instrucao, parametros, function (erro, resultados) {
-            conexao.end();
-            if (erro) {
-                return reject(erro);
-            }
-            resolve(resultados);
-        });
-    });
+    if (!pool) pool = mysql.createPool(mySqlConfig);
+    const [resultados] = await pool.query(instrucao, parametros);
+    return resultados;
+}
+
+async function fechar() {
+    if (!pool) return;
+    const conexoes = pool;
+    pool = undefined;
+    await conexoes.end();
 }
 
 module.exports = {
-    executar
+    executar,
+    fechar
 };

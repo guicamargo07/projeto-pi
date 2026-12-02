@@ -1,5 +1,9 @@
 var dashboardModel = require("../models/dashboardModel");
 var geografia = require("../models/geografia");
+const { criarCache, chaveConsulta } = require("../database/cacheConsultas");
+
+const ttl = Number(process.env.DASHBOARD_CACHE_TTL_MS ?? 30000);
+const cache = criarCache({ ttlMs: Number.isFinite(ttl) && ttl >= 0 ? ttl : 30000 });
 
 const PAINEIS = ["geral", "retencao", "expansao"];
 const CAMPOS = ["anoInicio", "anoFim", "regiao", "uf", "localizacao", "modalidade", "curso", "area"];
@@ -69,7 +73,8 @@ async function filtros(req, res) {
         if (!PAINEIS.includes(painel)) invalido("Painel inválido.");
         const compacto = texto(req.query, "compacto");
         if (compacto !== undefined && compacto !== "1") invalido("Filtro inválido: compacto.");
-        return res.json(await dashboardModel.filtros(painel, { compacto: compacto === "1" }));
+        return res.json(await cache.obter(chaveConsulta("filtros", { painel, compacto }),
+            () => dashboardModel.filtros(painel, { compacto: compacto === "1" })));
     } catch (erro) {
         return responderErro(res, erro);
     }
@@ -78,7 +83,8 @@ async function filtros(req, res) {
 function consultar(painel) {
     return async function (req, res) {
         try {
-            return res.json(await dashboardModel[painel](validarFiltros(req.query)));
+            const filtros = validarFiltros(req.query);
+            return res.json(await cache.obter(chaveConsulta(painel, filtros), () => dashboardModel[painel](filtros)));
         } catch (erro) {
             return responderErro(res, erro);
         }

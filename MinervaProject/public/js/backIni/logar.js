@@ -1,71 +1,30 @@
-function logar() {
-    var emailVar = inputEmail.value;
-    var senhaVar = inputSenha.value;
-
-    if (emailVar == "" || senhaVar == "") {
-        console.log('Campos inválidos')
-        alert('Campos Inválidos')
+async function logar() {
+    var email = inputEmail.value.trim();
+    var senha = inputSenha.value;
+    if (!email || !senha) {
+        alert("Informe email e senha.");
         return false;
     }
-    else {
-        console.log('Passei')
-    }
-
-    console.log("FORM LOGIN: ", emailVar);
-    console.log("FORM SENHA: ", senhaVar);
-
-    fetch("/usuarios/autenticar", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            emailServer: emailVar,
-            senhaServer: senhaVar
-        })
-    }).then(function (resposta) {
-        console.log("ESTOU NO THEN DO entrar()!")
-
-        if (resposta.ok) {
-            console.log(resposta);
-
-            resposta.json().then(json => {
-                var dadosUsuario = {
-                    idUsuario: json.id,
-                    email: json.email,
-                    nome: json.nome,
-                    telefone: json.telefone,
-                    foto: json.foto,
-                    sts: json.sts
-                };
-
-                sessionStorage.setItem('usuario', JSON.stringify(dadosUsuario));
-
-                if (dadosUsuario.sts == 0) {
-                    sessionStorage.clear()
-                    window.location = "/pages/usuario/login.html";
-                    alert('essa conta não existe');
-                } else {
-                    alert('Login realizado com sucesso! Redirecionando...');
-                    setTimeout(function () {
-                        window.location = "/index.html";
-                    }, 1000);
-                }
-
-            });
-
-        } else {
-
-            console.log("Houve um erro ao tentar realizar o login!");
-
-            resposta.text().then(texto => {
-                console.error(texto);
-            });
+    try {
+        var resposta = await fetch("/usuarios/autenticar", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ emailServer: email, senhaServer: senha })
+        });
+        var dados = await resposta.json().catch(() => null);
+        if (!resposta.ok) {
+            alert(dados?.mensagem || (resposta.status === 403
+                ? "Esta conta está inativa ou o acesso foi bloqueado pela origem da requisição."
+                : "Não foi possível entrar. Tente novamente."));
+            return false;
         }
-
-    }).catch(function (erro) {
-        console.log(erro);
-    })
-
+        sessionStorage.setItem("usuario", JSON.stringify({
+            idUsuario: dados.id, email: dados.email, nome: dados.nome, telefone: dados.telefone,
+            foto: dados.foto, sts: dados.sts, perfil: dados.perfil
+        }));
+        window.location.href = dados.perfil === "adm" ? "/suporteAdm.html" : "/index.html";
+    } catch {
+        alert("Não foi possível conectar ao servidor. Tente novamente.");
+    }
     return false;
 }
