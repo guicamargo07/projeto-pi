@@ -48,6 +48,7 @@ public class CensoDao extends BaseDao {
                 con.setAutoCommit(false);
                 Estado estado = buscarEstado(comandos, hash);
                 if (estado != null && estado.concluida()) {
+                    atualizarResumoDashboard(comandos);
                     System.out.println("Esta planilha já foi importada integralmente; nenhum dado foi duplicado.");
                     return new ResultadoImportacao(estado.totalRegistros(), 0, true);
                 }
@@ -66,6 +67,7 @@ public class CensoDao extends BaseDao {
                     throw new SQLException("A planilha terminou antes do checkpoint registrado.");
                 }
                 sessao.confirmar(Math.max(leitura.registrosLidos(), sessao.ultimaLinha), leitura.completa());
+                atualizarResumoDashboard(comandos);
                 return new ResultadoImportacao(sessao.ultimaLinha, sessao.novosConfirmados, leitura.completa());
             } catch (IOException | SQLException | RuntimeException e) {
                 try { con.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
@@ -73,6 +75,19 @@ public class CensoDao extends BaseDao {
             } finally {
                 liberarLock(comandos);
             }
+        }
+    }
+
+    private void atualizarResumoDashboard(Comandos comandos) throws SQLException {
+        try {
+            // Executado uma vez após os lotes confirmados, inclusive em cargas parciais.
+            // A rotina mantém o mesmo lock e publica todos os resumos em uma transação.
+            comandos.preparar("CALL atualizarResumoDashboard()").execute();
+            System.out.println("Resumos do dashboard atualizados.");
+        } catch (SQLException e) {
+            // Compatibilidade enquanto a migração 005 ainda não foi aplicada.
+            if (e.getErrorCode() != 1305) throw e;
+            System.out.println("Migração de desempenho ainda não instalada; dashboard usa os dados originais.");
         }
     }
 

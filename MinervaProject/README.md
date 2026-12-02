@@ -56,6 +56,30 @@ Os serviços usam `db:3306` pela rede interna do Compose. As configurações e s
 
 O acesso direto em HTTP na porta 8080 usa `TRUST_PROXY=0` e `SESSION_COOKIE_SECURE=false`. Se o site for servido por um proxy HTTPS confiável, ajuste `TRUST_PROXY=1` e `SESSION_COOKIE_SECURE=true` em `node.env` e recrie o serviço Node. A sessão expira após oito horas; `SESSION_DURATION_MINUTES` permite alterar esse prazo.
 
+## Desempenho dos dashboards
+
+A migração [005_dashboard_desempenho.sql](../DB/arquivos/005_dashboard_desempenho.sql) cria resumos por ano e curso, totais anuais, a view `vw_dashboard_cursos` e índices para as consultas. Os indicadores nacionais leem os totais anuais diretamente; os recortes consultam os resumos por curso. As opções de filtros eliminam cursos repetidos antes de juntar os cadastros. As tabelas dedicadas dos três painéis continuam tendo prioridade quando possuem registros.
+
+O importador atualiza os resumos uma vez após confirmar os lotes, inclusive nas cargas parciais. A troca dos resumos ocorre em uma transação, protegida pelo mesmo lock da importação. Se os resumos estiverem ausentes ou o checkpoint da carga tiver mudado, a aplicação consulta os dados originais. Os totais preservam a diferença entre zero e informação ausente, e as instituições são contadas por identidade, sem somar contagens duplicadas entre cursos.
+
+O Node reutiliza conexões em um pool. Respostas iguais compartilham uma consulta em andamento e ficam em cache por 30 segundos, com limite de 100 recortes. Após alterações, uma resposta já armazenada pode levar até 30 segundos para expirar.
+
+| Variável opcional | Padrão | Função |
+| --- | --- | --- |
+| `DB_POOL_LIMIT` | `10` | Máximo de conexões por processo Node |
+| `DB_POOL_QUEUE_LIMIT` | `100` | Máximo de consultas aguardando conexão |
+| `DASHBOARD_CACHE_TTL_MS` | `30000` | Validade das respostas; `0` desativa o armazenamento após a consulta |
+
+A migração é aplicada pelo Compose também em bancos existentes. Ao corrigir dados ou cadastros diretamente por SQL, atualize os resumos explicitamente; alterações fora do importador não os recalculam automaticamente:
+
+```bash
+npm run db:refresh-dashboard
+```
+
+Esse comando também está disponível dentro do container Node. No cliente MySQL, a operação equivalente é `CALL atualizarResumoDashboard();`. Os registros originais são preservados.
+
+Em termos simples: a view é uma consulta salva que organiza o acesso. As tabelas de resumo guardam contas já feitas, como os totais de matrículas de cada ano. Assim, o dashboard pode buscar o resultado pronto; os índices ajudam a localizar os recortes, e o cache evita repetir consultas iguais em poucos segundos.
+
 ## Estrutura
 
 - [public/](./public/): páginas, estilos, scripts e imagens.

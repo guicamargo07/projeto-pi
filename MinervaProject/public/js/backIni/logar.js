@@ -13,7 +13,9 @@ async function logar() {
         });
         var dados = await resposta.json().catch(() => null);
         if (!resposta.ok) {
-            alert(dados?.mensagem || "Não foi possível entrar. Tente novamente.");
+            alert(dados?.mensagem || (resposta.status === 403
+                ? "Esta conta está inativa ou o acesso foi bloqueado pela origem da requisição."
+                : "Não foi possível entrar. Tente novamente."));
             return false;
         }
         sessionStorage.setItem("usuario", JSON.stringify({

@@ -10,7 +10,6 @@ test/
 tests/
 **/*.test.js
 **/*.spec.js
-scripts/
 coverage/
 .nyc_output/
 .cache/
