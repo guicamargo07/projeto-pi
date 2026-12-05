@@ -9,6 +9,14 @@ public class Main {
 
     public static void main(String[] args) {
         String nomeArquivo = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
+
+        try {
+            BaixadorS3.baixar("testeprojetopi", "teste.xlsx", nomeArquivo);
+        } catch (Exception e) {
+            System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
+            return;
+        }
+
         LogDao logDao = new LogDao();
 
         logDao.registrarLog(
@@ -18,6 +26,7 @@ public class Main {
                 "Limite de extração configurado: " + LIMITE_REGISTROS,
                 0
         );
+
 
         LeitorExcel leitorExcel = new LeitorExcel(nomeArquivo);
         List<RegistroCenso> registrosExtraidos;

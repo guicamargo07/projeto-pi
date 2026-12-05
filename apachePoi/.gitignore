@@ -37,3 +37,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Credenciais e segredos ###
+.env
+*.pem
+
+### Dados e arquivos pesados ###
+*.xlsx
+minerva.sql
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
