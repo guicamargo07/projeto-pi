@@ -3,15 +3,17 @@ package testes;
 import java.util.List;
 
 public class Main {
-    private static final int LIMITE_REGISTROS = 1000;
-    private static final int LIMITE_EXIBICAO = 10;
+    private static final String S3_BUCKET = "minerva-project-26102026";
+    private static final String S3_CHAVE = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
+    private static final int LIMITE_REGISTROS = 0;
+    private static final int LIMITE_EXIBICAO = 100;
     private static final int INTERVALO_LOG = 250;
 
     public static void main(String[] args) {
         String nomeArquivo = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
 
         try {
-            BaixadorS3.baixar("testeprojetopi", "teste.xlsx", nomeArquivo);
+            BaixadorS3.baixar(S3_BUCKET, S3_CHAVE, nomeArquivo);
         } catch (Exception e) {
             System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
             return;

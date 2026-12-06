@@ -9,11 +9,15 @@ import java.nio.file.Path;
 
 public class BaixadorS3 {
 
+    private static final Region REGIAO = Region.of(
+            System.getenv().getOrDefault("AWS_REGION", "us-east-1")
+    );
+
     public static Path baixar(String bucket, String chave, String destino) throws Exception {
         Path caminho = Path.of(destino);
         Files.deleteIfExists(caminho);
 
-        try (S3Client s3 = S3Client.builder().region(Region.US_EAST_1).build()) {
+        try (S3Client s3 = S3Client.builder().region(REGIAO).build()) {
             s3.getObject(
                     GetObjectRequest.builder().bucket(bucket).key(chave).build(),
                     caminho
