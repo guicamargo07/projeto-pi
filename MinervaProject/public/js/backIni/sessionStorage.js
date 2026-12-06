@@ -21,7 +21,7 @@ async function logout() {
 (() => {
     const paginasPublicas = ["/", "/index.html", "/pages/usuario/login.html", "/pages/usuario/cadastro.html"];
     const paginaPublica = paginasPublicas.includes(window.location.pathname);
-    const paginaAdm = window.location.pathname.toLowerCase() === "/suporteadm.html";
+    const paginaAdm = ["/suporteadm.html", "/notificacoesadm.html"].includes(window.location.pathname.toLowerCase());
     const header = document.getElementById("header");
 
     function mostrarUsuario(usuario) {
@@ -76,7 +76,7 @@ async function logout() {
                 foto: dados.foto, sts: dados.sts, perfil: dados.perfil };
             sessionStorage.setItem("usuario", JSON.stringify(atual));
             if (dados.perfil === "adm" && !paginaAdm) {
-                window.location.replace("/suporteAdm.html");
+                window.location.replace("/notificacoesAdm.html");
                 return;
             }
             if (paginaAdm && dados.perfil !== "adm") {

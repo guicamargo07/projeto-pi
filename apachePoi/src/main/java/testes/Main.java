@@ -5,18 +5,19 @@ import java.util.List;
 public class Main {
     private static final String S3_BUCKET = "minerva-project-26102026";
     private static final String S3_CHAVE = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
-    private static final int LIMITE_REGISTROS = 0;
+    private static final int LIMITE_REGISTROS = 2000;
     private static final int LIMITE_EXIBICAO = 100;
     private static final int INTERVALO_LOG = 250;
 
     public static void main(String[] args) {
         String nomeArquivo = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
+        Notificacoes notificacoes = criarNotificacoes();
 
         try {
             BaixadorS3.baixar(S3_BUCKET, S3_CHAVE, nomeArquivo);
         } catch (Exception e) {
-            System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
-            return;
+           System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
+           return;
         }
 
         LogDao logDao = new LogDao();
@@ -70,6 +71,7 @@ public class Main {
                     0
             );
             System.out.println("Erro ao ler planilha: " + e.getMessage());
+            notificar(notificacoes, "Falha durante a extração do arquivo: " + nomeArquivo);
             return;
         }
 
@@ -136,6 +138,8 @@ public class Main {
             );
 
             System.out.println("Registros gravados no banco: " + gravados);
+            notificar(notificacoes, "Carga finalizada com sucesso para o arquivo: " + nomeArquivo
+                    + " | Extraídos: " + registrosExtraidos.size() + " | Novos gravados: " + gravados);
         } catch (Exception e) {
             logDao.registrarLog(
                     "CensoDao",
@@ -152,6 +156,20 @@ public class Main {
                     0
             );
             System.out.println("Erro ao gravar no banco: " + e.getMessage());
+            notificar(notificacoes, "Falha ao gravar os registros do arquivo " + nomeArquivo + " no banco MinervaDB.");
         }
+    }
+
+    private static Notificacoes criarNotificacoes() {
+        String webhookUrl = Conexao.obterValor("SLACK_WEBHOOK_URL");
+        if (webhookUrl == null || webhookUrl.isBlank()) {
+            System.err.println("Notificações do Slack desativadas: configure SLACK_WEBHOOK_URL no arquivo de ambiente.");
+            return null;
+        }
+        return new Notificacoes(webhookUrl);
+    }
+
+    private static void notificar(Notificacoes notificacoes, String mensagem) {
+        if (notificacoes != null) notificacoes.enviarNotificacao(mensagem);
     }
 }

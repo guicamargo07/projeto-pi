@@ -30,7 +30,7 @@ Para atualizar uma instalação existente, atualize o repositório e execute nov
 | Email | admin@minerva.com |
 | Senha | Minerva@2026! |
 
-Ao entrar com uma conta de perfil `adm`, a aplicação abre diretamente o **Suporte ADM**. O administrador tem acesso à consulta dos chamados de todos os usuários, alteração de status, exclusão e ao botão **Sair**. Acessos a outras páginas enquanto estiver conectado como administrador retornam ao Suporte ADM.
+Ao entrar com uma conta de perfil `adm`, a aplicação abre **Notificações**, com as mensagens confirmadas como enviadas ao Slack pelo importador Java. A tela **Suporte ADM** continua disponível no menu para consultar chamados de todos os usuários, alterar status e excluir registros. O menu também oferece o botão **Sair**.
 
 A conta é criada uma vez pelo banco; atualizações não restauram a senha inicial nem recriam uma conta alterada ou desativada. O cadastro público cria usuários comuns, que mantêm a navegação habitual.
 
@@ -53,6 +53,8 @@ O instalador gera os arquivos de ambiente em `/etc/minerva`, com acesso restrito
 - `java.env`: conexão JDBC do importador.
 
 Os serviços usam `db:3306` pela rede interna do Compose. As configurações e senhas existentes são preservadas ao repetir a instalação.
+
+Para receber no Slack os avisos de conclusão ou falha da importação, configure `SLACK_WEBHOOK_URL` no `java.env`. Em execução local, adicione a mesma variável ao `.env.dev` ou `.env` usado pelo Java. A tela de notificações registra apenas mensagens cuja entrega ao Slack foi confirmada; mantenha o webhook privado e não o envie junto com o código.
 
 O acesso direto em HTTP na porta 8080 usa `TRUST_PROXY=0` e `SESSION_COOKIE_SECURE=false`. Se o site for servido por um proxy HTTPS confiável, ajuste `TRUST_PROXY=1` e `SESSION_COOKIE_SECURE=true` em `node.env` e recrie o serviço Node. A sessão expira após oito horas; `SESSION_DURATION_MINUTES` permite alterar esse prazo.
 

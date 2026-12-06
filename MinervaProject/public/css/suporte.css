@@ -215,6 +215,11 @@
 .cabecalho { flex-wrap: wrap; }
 .cabecalho > div { flex: 1 1 320px; }
 .cabecalho > .botao { flex-shrink: 0; }
+.notificacao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; padding: 18px 22px; color: var(--cor-primaria); border-bottom: 1px solid var(--cor-borda); }
+.notificacao:last-child { border-bottom: none; }
+.notificacao:hover { background: var(--cor-fundo); }
+.notificacao__mensagem { min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notificacao__data { color: var(--cor-primaria-clara); font-size: 0.85rem; text-align: right; }
 .confirmacao { width: min(540px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; margin: auto; padding: 24px; border: 1px solid var(--cor-borda); border-radius: var(--raio-card); background: var(--cor-superficie); color: var(--cor-texto); box-shadow: var(--sombra-padrao); }
 .confirmacao::backdrop { background: rgba(0, 0, 0, 0.55); }
 .confirmacao p { overflow-wrap: anywhere; }
@@ -253,6 +258,8 @@
   .chamado__data { grid-column: 1 / -1; }
   .chamado__acoes { flex-direction: column; align-items: stretch; }
   .chamado__acoes .form__grupo { flex-basis: auto; }
+  .notificacao { grid-template-columns: 1fr; padding: 14px 16px; }
+  .notificacao__data { text-align: left; }
   .confirmacao { padding: 18px; }
   .botao {
     width: 100%;

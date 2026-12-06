@@ -22,7 +22,7 @@ async function logar() {
             idUsuario: dados.id, email: dados.email, nome: dados.nome, telefone: dados.telefone,
             foto: dados.foto, sts: dados.sts, perfil: dados.perfil
         }));
-        window.location.href = dados.perfil === "adm" ? "/suporteAdm.html" : "/index.html";
+        window.location.href = dados.perfil === "adm" ? "/notificacoesAdm.html" : "/index.html";
     } catch {
         alert("Não foi possível conectar ao servidor. Tente novamente.");
     }
