@@ -16,8 +16,9 @@ CONFIG_DIR=/etc/minerva
 LOG_FILE=/var/log/minerva-apache-poi.log
 LOCK_FILE=/run/lock/minerva-java.lock
 TIMEZONE=America/Sao_Paulo
-WORKBOOK=MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx
 CRON_MARKER=MINERVA_APACHE_POI
+SLACK_CONFIG_FILE="$CONFIG_DIR/slack.env"
+SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-}"
 
 falhar() {
     printf 'ERRO: %s\n' "$*" >&2
@@ -30,7 +31,7 @@ verificar_arquivos() {
         DB/arquivos/003_suporte_adm.sql DB/arquivos/004_admin_padrao.sql \
         DB/arquivos/005_dashboard_desempenho.sql \
         MinervaProject/Dockerfile MinervaProject/package.json \
-        apachePoi/Dockerfile apachePoi/pom.xml "apachePoi/$WORKBOOK"; do
+        apachePoi/Dockerfile apachePoi/pom.xml; do
         [[ -f "$PROJECT_DIR/$arquivo" ]] || falhar "Arquivo necessario ausente: $PROJECT_DIR/$arquivo"
     done
 }
@@ -124,6 +125,14 @@ compose() {
 
 criar_configuracoes() {
     local arquivo existentes=0 senha_root senha_app
+    local webhook_configurado
+    if [[ -f "$SLACK_CONFIG_FILE" ]]; then
+        webhook_configurado="$(sed -n 's/^SLACK_WEBHOOK_URL=//p' "$SLACK_CONFIG_FILE" | head -n 1)"
+        [[ -z "$webhook_configurado" ]] || SLACK_WEBHOOK_URL="$webhook_configurado"
+    elif [[ -f "$CONFIG_DIR/java.env" ]]; then
+        webhook_configurado="$(sed -n 's/^SLACK_WEBHOOK_URL=//p' "$CONFIG_DIR/java.env" | head -n 1)"
+        [[ -z "$webhook_configurado" ]] || SLACK_WEBHOOK_URL="$webhook_configurado"
+    fi
     for arquivo in mysql.env node.env java.env; do
         if [[ -f "$CONFIG_DIR/$arquivo" ]]; then
             existentes=$((existentes + 1))
@@ -134,6 +143,13 @@ criar_configuracoes() {
         sed -i -e "s/^DB_HOST=.*/DB_HOST=$DB_HOST/" \
             -e "s/^DB_PORT=.*/DB_PORT=$DB_PORT/" "$CONFIG_DIR/node.env"
         sed -i -E "s|^(MINERVA_DB_URL=jdbc:mysql://)[^/]+/|\1$DB_HOST:$DB_PORT/|" "$CONFIG_DIR/java.env"
+        if grep -q '^SLACK_WEBHOOK_URL=' "$CONFIG_DIR/java.env"; then
+            sed -i "s|^SLACK_WEBHOOK_URL=.*|SLACK_WEBHOOK_URL=$SLACK_WEBHOOK_URL|" \
+                "$CONFIG_DIR/java.env"
+        else
+            printf 'SLACK_WEBHOOK_URL=%s\n' "$SLACK_WEBHOOK_URL" >> "$CONFIG_DIR/java.env"
+        fi
+        chmod 600 "$CONFIG_DIR/java.env"
         return
     fi
     (( existentes == 0 )) || falhar "Configuracao incompleta em $CONFIG_DIR; confira os tres arquivos .env."
@@ -167,6 +183,7 @@ EOF
 MINERVA_DB_URL=jdbc:mysql://$DB_HOST:$DB_PORT/MinervaDB?rewriteBatchedStatements=true&useSSL=false&allowPublicKeyRetrieval=true
 MINERVA_DB_USER=minerva
 MINERVA_DB_PASSWORD=$senha_app
+SLACK_WEBHOOK_URL=$SLACK_WEBHOOK_URL
 TZ=$TIMEZONE
 EOF
     chmod 600 "$CONFIG_DIR/mysql.env" "$CONFIG_DIR/node.env" "$CONFIG_DIR/java.env"
@@ -277,7 +294,6 @@ executar_java() {
     for arquivo in mysql.env node.env java.env; do
         [[ -f "$CONFIG_DIR/$arquivo" ]] || falhar 'Execute primeiro: bash ./inicializar.sh instalar'
     done
-    [[ -f "$PROJECT_DIR/apachePoi/$WORKBOOK" ]] || falhar "Planilha ausente: $PROJECT_DIR/apachePoi/$WORKBOOK"
     # O descritor fica aberto ate o compose run terminar; evita execucoes simultaneas.
     exec 9>"$LOCK_FILE"
     if ! flock -n 9; then
