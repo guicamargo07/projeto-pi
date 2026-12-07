@@ -49,7 +49,7 @@ services:
           echo "Aplicando $$arquivo..."
           mysql --protocol=TCP --host="$${DB_HOST}" --port="$${DB_PORT:-3306}" \
             --user="$${DB_USER}" --database="$${DB_DATABASE}" \
-            < "/docker-entrypoint-initdb.d/$$arquivo" > /dev/null
+            < "/opt/minerva/migrations/$$arquivo" > /dev/null
         done
         echo "Migracoes concluidas."
 
