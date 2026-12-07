@@ -62,7 +62,7 @@ async function redirecionarAdm(req, res, next) {
     try {
         var usuarios = await sessaoModel.obter(hash);
         if (usuarios.length === 1 && Number(usuarios[0].sts) === 1 && usuarios[0].perfil === "adm") {
-            if (!["/suporteadm.html", "/notificacoesadm.html"].includes(req.path.toLowerCase())) {
+            if (!["/suporteadm.html", "/notificacoesadm.html", "/confignotificacoesadm.html"].includes(req.path.toLowerCase())) {
                 return res.redirect(303, "/notificacoesAdm.html");
             }
         }

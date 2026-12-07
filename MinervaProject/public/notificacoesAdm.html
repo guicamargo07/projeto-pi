@@ -39,6 +39,9 @@
                 </svg>
                 Notificações
             </a>
+            <a href="/configNotificacoesAdm.html" class="menu__item menu__item--principal">
+                Configuração da Notificação
+            </a>
             <button type="button" id="logoutDashboard" class="menu__item menu__item--principal menu__item--sair">
                 <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -55,10 +58,38 @@
             <div class="cabecalho">
                 <div>
                     <h1 class="titulo">NOTIFICAÇÕES</h1>
-                    <p class="subtitulo">Mensagens confirmadas como enviadas ao Slack pelo importador Java.</p>
+                    <p class="subtitulo">Resumo diário dos resultados do importador e histórico de mensagens enviadas ao Slack.</p>
                 </div>
                 <button type="button" id="atualizarNotificacoesAdm" class="botao">Atualizar notificações</button>
             </div>
+            <section class="resumo-notificacoes" id="resumoDiarioNotificacoes" aria-labelledby="tituloResumoNotificacoes">
+                <h2 class="resumo-notificacoes__titulo" id="tituloResumoNotificacoes">Resumo diário</h2>
+                <div class="resumo-notificacoes__conteudo">
+                    <p id="dataResumoNotificacoes" class="resumo-notificacoes__data"></p>
+                    <dl class="resumo-notificacoes__indicadores" aria-label="Quantidade de notificações por resultado">
+                        <div class="resumo-notificacoes__indicador">
+                            <dt>Total de notificações</dt>
+                            <dd id="totalNotificacoesHoje">—</dd>
+                        </div>
+                        <div class="resumo-notificacoes__indicador resumo-notificacoes__indicador--sucesso">
+                            <dt>Sucesso</dt>
+                            <dd id="sucessoNotificacoesHoje">—</dd>
+                        </div>
+                        <div class="resumo-notificacoes__indicador resumo-notificacoes__indicador--erro">
+                            <dt>Erro</dt>
+                            <dd id="erroNotificacoesHoje">—</dd>
+                        </div>
+                    </dl>
+                    <h2 class="resumo-notificacoes__subtitulo">Notificações do dia</h2>
+                    <p id="estadoEventosHoje" class="suporte-estado" role="status" aria-live="polite"></p>
+                    <div id="listaEventosHoje" class="notificacoes-eventos" aria-label="Notificações registradas hoje" aria-busy="true"></div>
+                </div>
+            </section>
+            <p id="resumoNotificacoesDesativado" class="resumo-notificacoes__desativado" hidden>
+                O resumo diário está desativado.
+                <a href="/configNotificacoesAdm.html">Alterar configuração</a>
+            </p>
+            <h2 class="historico-notificacoes__titulo">Mensagens enviadas ao Slack</h2>
             <p id="estadoNotificacoesAdm" class="suporte-estado" role="status" aria-live="polite"></p>
             <section class="chamados" id="listaNotificacoesAdm" aria-label="Mensagens enviadas ao Slack" aria-busy="true"></section>
         </main>
