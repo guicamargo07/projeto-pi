@@ -29,6 +29,14 @@ public class Notificacoes {
             if (response.getCode() != 200) {
                 System.err.println("Falha ao enviar para o Slack. HTTP "
                         + response.getCode() + ": " + response.getBody());
+            } else {
+                new LogDao().registrarLog(
+                        "Slack",
+                        "CONCLUIDO",
+                        "Notificação enviada ao Slack",
+                        mensagem,
+                        null
+                );
             }
         } catch (IOException e) {
             System.err.println("Erro de rede ao enviar para o Slack: " + e.getMessage());

@@ -22,6 +22,10 @@ public class Conexao {
         return DriverManager.getConnection(URL, USUARIO, SENHA);
     }
 
+    public static String obterValor(String nome) {
+        return valor(nome, null);
+    }
+
     private static String montarUrl() {
         String host = valor("DB_HOST", "127.0.0.1");
         String porta = valor("DB_PORT", "3306");
@@ -43,7 +47,14 @@ public class Conexao {
     private static Map<String, String> carregarConfiguracao() {
         String explicito = System.getenv("MINERVA_ENV_FILE");
         List<Path> candidatos = explicito == null || explicito.isBlank()
-                ? List.of(Path.of("MinervaProject", ".env"), Path.of("..", "MinervaProject", ".env"), Path.of(".env"))
+                ? List.of(
+                        Path.of("MinervaProject", ".env"),
+                        Path.of("MinervaProject", ".env.dev"),
+                        Path.of("..", "MinervaProject", ".env"),
+                        Path.of("..", "MinervaProject", ".env.dev"),
+                        Path.of(".env"),
+                        Path.of(".env.dev")
+                )
                 : List.of(Path.of(explicito));
         for (Path candidato : candidatos) {
             if (!Files.isRegularFile(candidato)) continue;

@@ -15,6 +15,7 @@ var indexRouter = require("./src/routes/index");
 var usuarioRouter = require("./src/routes/usuarios");
 var chamadoRouter = require("./src/routes/chamados");
 var dashboardRouter = require("./src/routes/dashboard");
+var notificacoesRouter = require("./src/routes/notificacoes");
 var autenticacao = require("./src/middleware/autenticacao");
 
 // Habilitar apenas atrás de um proxy HTTPS confiável que substitua X-Forwarded-*.
@@ -22,11 +23,16 @@ app.set("trust proxy", process.env.TRUST_PROXY === "1" ? 1 : false);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-function entregarSuporteAdm(req, res) {
+var paginasAdm = {
+    "/suporteadm.html": "suporteAdm.html",
+    "/notificacoesadm.html": "notificacoesAdm.html"
+};
+
+function entregarPaginaAdm(req, res, arquivo) {
     autenticacao.exigirSessao(req, res, function () {
         autenticacao.exigirAdm(req, res, function () {
             if (!["GET", "HEAD"].includes(req.method)) return res.sendStatus(405);
-            res.sendFile(path.join(__dirname, "public", "suporteAdm.html"));
+            res.sendFile(path.join(__dirname, "public", arquivo));
         });
     });
 }
@@ -39,7 +45,7 @@ app.use(function (req, res, next) {
         caminho = path.posix.normalize(decodeURIComponent(req.path).replace(/\\/g, "/").split(":")[0])
             .split("/").map(parte => parte.replace(/[. ]+$/g, "")).join("/").replace(/\/+$/, "").toLowerCase();
     } catch { return res.status(400).json({ mensagem: "Caminho inválido." }); }
-    if (caminho === "/suporteadm.html") return entregarSuporteAdm(req, res);
+    if (paginasAdm[caminho]) return entregarPaginaAdm(req, res, paginasAdm[caminho]);
     function continuar() {
         if (caminho === "" || /\.html?$/i.test(caminho)) return autenticacao.redirecionarAdm(req, res, next);
         next();
@@ -47,8 +53,11 @@ app.use(function (req, res, next) {
     if (process.platform === "win32" && /\.html?$/i.test(caminho)) {
         // Resolve também eventuais nomes curtos 8.3 antes de deixar o static servir HTML.
         return fs.realpath.native(path.join(__dirname, "public", caminho), function (erro, real) {
-            if (!erro && real.toLowerCase() === path.join(__dirname, "public", "suporteAdm.html").toLowerCase()) {
-                return entregarSuporteAdm(req, res);
+            if (!erro) {
+                var paginaAdm = Object.keys(paginasAdm).find(function (url) {
+                    return real.toLowerCase() === path.join(__dirname, "public", paginasAdm[url]).toLowerCase();
+                });
+                if (paginaAdm) return entregarPaginaAdm(req, res, paginasAdm[paginaAdm]);
             }
             continuar();
         });
@@ -61,6 +70,7 @@ app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
 app.use("/chamados", chamadoRouter);
 app.use("/dashboard", dashboardRouter);
+app.use("/notificacoes", notificacoesRouter);
 
 app.use(function (erro, req, res, next) {
     if (erro.type === "entity.parse.failed" || erro.type === "entity.too.large") {
