@@ -5,7 +5,7 @@ import java.util.List;
 public class Main {
     private static final String S3_BUCKET = "minerva-project-26102026";
     private static final String S3_CHAVE = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
-    private static final int LIMITE_REGISTROS = 4000;
+    private static final int LIMITE_REGISTROS = 0;
     private static final int LIMITE_EXIBICAO = 100;
     private static final int INTERVALO_LOG = 250;
 
@@ -26,6 +26,7 @@ public class Main {
                     0
             );
             notificar(logDao, notificacoes, "ERRO", "Falha ao baixar o arquivo: " + nomeArquivo);
+            System.exit(1);
             return;
         }
 
