@@ -17,16 +17,16 @@ public class Main {
         try {
             BaixadorS3.baixar(S3_BUCKET, S3_CHAVE, nomeArquivo);
         } catch (Exception e) {
-           System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
-           logDao.registrarLog(
-                   "Main",
-                   "ERRO",
-                   "Falha ao baixar o arquivo: " + nomeArquivo,
-                   e.getMessage(),
-                   0
-           );
-           notificar(logDao, notificacoes, "ERRO", "Falha ao baixar o arquivo: " + nomeArquivo);
-           return;
+            System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
+            logDao.registrarLog(
+                    "Main",
+                    "ERRO",
+                    "Falha ao baixar o arquivo: " + nomeArquivo,
+                    e.getMessage(),
+                    0
+            );
+            notificar(logDao, notificacoes, "ERRO", "Falha ao baixar o arquivo: " + nomeArquivo);
+            return;
         }
 
         logDao.registrarLog(

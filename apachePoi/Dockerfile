@@ -14,6 +14,6 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /build/target/apache-poi.jar /app/apache-poi.jar
 
-# A planilha sera montada somente para leitura neste diretorio.
+# A planilha sera baixada do S3 durante a execucao neste diretorio.
 # O container encerra quando o processamento Java termina.
 ENTRYPOINT ["java", "-jar", "/app/apache-poi.jar"]
