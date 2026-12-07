@@ -79,7 +79,7 @@ public class Main {
             );
             System.out.println("Erro ao ler planilha: " + e.getMessage());
 
-            notificar(notificacoes, "Falha durante a extração do arquivo: " + nomeArquivo);
+            notificar(logDao, notificacoes, "ERRO", "Falha durante a extração do arquivo: " + nomeArquivo);
             System.exit(1);
 
             return;
@@ -166,7 +166,7 @@ public class Main {
                     0
             );
             System.out.println("Erro ao gravar no banco: " + e.getMessage());
-            notificar(notificacoes, "Falha ao gravar os registros do arquivo " + nomeArquivo + " no banco MinervaDB.");
+            notificar(logDao, notificacoes, "ERRO", "Falha ao gravar os registros do arquivo " + nomeArquivo + " no banco MinervaDB.");
             System.exit(1);
         }
     }
