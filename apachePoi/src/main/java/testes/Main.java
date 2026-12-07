@@ -5,24 +5,29 @@ import java.util.List;
 public class Main {
     private static final String S3_BUCKET = "minerva-project-26102026";
     private static final String S3_CHAVE = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
-    private static final int LIMITE_REGISTROS = 0;
+    private static final int LIMITE_REGISTROS = 4000;
     private static final int LIMITE_EXIBICAO = 100;
     private static final int INTERVALO_LOG = 250;
 
     public static void main(String[] args) {
         String nomeArquivo = "MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx";
         Notificacoes notificacoes = criarNotificacoes();
+        LogDao logDao = new LogDao();
 
         try {
             BaixadorS3.baixar(S3_BUCKET, S3_CHAVE, nomeArquivo);
         } catch (Exception e) {
-
-            System.err.println("Erro ao baixar arquivo do S3: " + e.getMessage());
-            System.exit(1);
-
+            System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
+            logDao.registrarLog(
+                    "Main",
+                    "ERRO",
+                    "Falha ao baixar o arquivo: " + nomeArquivo,
+                    e.getMessage(),
+                    0
+            );
+            notificar(logDao, notificacoes, "ERRO", "Falha ao baixar o arquivo: " + nomeArquivo);
+            return;
         }
-
-        LogDao logDao = new LogDao();
 
         logDao.registrarLog(
                 "Main",
@@ -73,8 +78,10 @@ public class Main {
                     0
             );
             System.out.println("Erro ao ler planilha: " + e.getMessage());
+
             notificar(notificacoes, "Falha durante a extração do arquivo: " + nomeArquivo);
             System.exit(1);
+
             return;
         }
 
@@ -141,7 +148,7 @@ public class Main {
             );
 
             System.out.println("Registros gravados no banco: " + gravados);
-            notificar(notificacoes, "Carga finalizada com sucesso para o arquivo: " + nomeArquivo
+            notificar(logDao, notificacoes, "CONCLUIDO", "Carga finalizada com sucesso para o arquivo: " + nomeArquivo
                     + " | Extraídos: " + registrosExtraidos.size() + " | Novos gravados: " + gravados);
         } catch (Exception e) {
             logDao.registrarLog(
@@ -173,7 +180,14 @@ public class Main {
         return new Notificacoes(webhookUrl);
     }
 
-    private static void notificar(Notificacoes notificacoes, String mensagem) {
+    private static void notificar(LogDao logDao, Notificacoes notificacoes, String status, String mensagem) {
+        logDao.registrarLog(
+                "Notificacao",
+                status,
+                status.equals("CONCLUIDO") ? "Notificação de sucesso da carga" : "Notificação de erro da carga",
+                mensagem,
+                null
+        );
         if (notificacoes != null) notificacoes.enviarNotificacao(mensagem);
     }
 }

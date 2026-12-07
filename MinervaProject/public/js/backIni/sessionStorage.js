@@ -21,7 +21,7 @@ async function logout() {
 (() => {
     const paginasPublicas = ["/", "/index.html", "/pages/usuario/login.html", "/pages/usuario/cadastro.html"];
     const paginaPublica = paginasPublicas.includes(window.location.pathname);
-    const paginaAdm = ["/suporteadm.html", "/notificacoesadm.html"].includes(window.location.pathname.toLowerCase());
+    const paginaAdm = ["/suporteadm.html", "/notificacoesadm.html", "/confignotificacoesadm.html"].includes(window.location.pathname.toLowerCase());
     const header = document.getElementById("header");
 
     function mostrarUsuario(usuario) {

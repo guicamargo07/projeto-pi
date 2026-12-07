@@ -25,7 +25,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 var paginasAdm = {
     "/suporteadm.html": "suporteAdm.html",
-    "/notificacoesadm.html": "notificacoesAdm.html"
+    "/notificacoesadm.html": "notificacoesAdm.html",
+    "/confignotificacoesadm.html": "configNotificacoesAdm.html"
 };
 
 function entregarPaginaAdm(req, res, arquivo) {
