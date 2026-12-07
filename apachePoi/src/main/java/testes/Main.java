@@ -16,8 +16,10 @@ public class Main {
         try {
             BaixadorS3.baixar(S3_BUCKET, S3_CHAVE, nomeArquivo);
         } catch (Exception e) {
-           System.out.println("Erro ao baixar arquivo do S3: " + e.getMessage());
-           return;
+
+            System.err.println("Erro ao baixar arquivo do S3: " + e.getMessage());
+            System.exit(1);
+
         }
 
         LogDao logDao = new LogDao();

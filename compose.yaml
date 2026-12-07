@@ -99,13 +99,6 @@ services:
       minerva.managed: "true"
     env_file:
       - ${MINERVA_CONFIG_DIR:-/etc/minerva}/java.env
-    volumes:
-      - type: bind
-        source: ./apachePoi/MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx
-        target: /app/MICRODADOS_CURSOS_2019_2024_MINERVA.xlsx
-        read_only: true
-        bind:
-          create_host_path: false
     depends_on:
       db:
         condition: service_healthy
