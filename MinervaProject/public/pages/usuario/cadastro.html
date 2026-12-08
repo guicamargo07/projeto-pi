@@ -1,74 +1,68 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro</title>
+    <title>Cadastro | Minerva Consulting</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/login.css">
     <link rel="stylesheet" href="../../css/nav.css">
-
 </head>
 
 <body>
-
-<header id="header">
+    <header id="header">
         <div class="logoNav">
-            <a href="#">
-            <img src="imgs/M__2_-removebg-preview.png" alt="Logo Minerva Consulting" style="width: 60px; height: auto; display: flex;">
+            <a href="/index.html" aria-label="Minerva Consulting - início">
+                <img src="/imgs/M__2_-removebg-preview.png" alt="Logo Minerva Consulting">
             </a>
         </div>
-        <nav class="indiceNav">
-            <a href="#" class="indiceEspec">Home</a>
-            <a href="#sobre-nos" class="indiceEspec">Sobre nós</a>
-            <a href="#nosso-projeto" class="indiceEspec">Nosso Projeto</a>
-            <a href="#contato" class="indiceEspec">Contate-nos</a>
+        <nav class="indiceNav" aria-label="Navegação principal">
+            <a href="/index.html" class="indiceEspec">Home</a>
+            <a href="/index.html#sobre-nos" class="indiceEspec">Sobre nós</a>
+            <a href="/index.html#nosso-projeto" class="indiceEspec">Nosso Projeto</a>
+            <a href="/index.html#contato" class="indiceEspec">Contate-nos</a>
         </nav>
-
         <div class="loginNav">
-            <a id="href" href="./pages/usuario/login.html">
-                <button id="login" class="loginButton">Login</button>
+            <a href="/pages/usuario/login.html">
+                <button type="button" id="login" class="loginButton">Login</button>
             </a>
         </div>
     </header>
 
-    <div class="loginCard">
+    <main class="loginCard">
         <img class="loginLogo" src="/imgs/M__1_-removebg-preview.png" alt="Minerva Consulting">
-        <h2>Cadastro</h2>
+        <h1>Cadastro</h1>
         <p class="loginSubtitle">Bem-vindo! Cadastre-se conosco</p>
 
         <div class="inputGrupo">
             <label for="inputNome">Nome</label>
-            <input type="text" id="inputNome" placeholder="Insira seu nome...">
+            <input type="text" id="inputNome" placeholder="Insira seu nome..." autocomplete="name">
         </div>
 
         <div class="inputGrupo">
             <label for="inputEmail">Email</label>
-            <input type="email" id="inputEmail" placeholder="teste@algo.com">
+            <input type="email" id="inputEmail" placeholder="teste@algo.com" autocomplete="email">
         </div>
 
-        <!-- Div para agrupar as senhas lado a lado -->
         <div class="linhaCampos">
             <div class="inputGrupo">
                 <label for="inputSenha">Senha</label>
-                <input type="password" id="inputSenha" placeholder="Insira sua senha...">
+                <input type="password" id="inputSenha" placeholder="Insira sua senha..." autocomplete="new-password">
             </div>
-
             <div class="inputGrupo">
-                <label for="inputSenhaConfir">Confirmar Senha</label>
-                <input type="password" id="inputSenhaConfir" placeholder="Insira sua senha novamente...">
+                <label for="inputSenhaConfir">Confirmar senha</label>
+                <input type="password" id="inputSenhaConfir" placeholder="Insira sua senha novamente..." autocomplete="new-password">
             </div>
         </div>
 
         <button type="button" id="cadastrarButton" class="btnEntrar">Cadastrar</button>
-
         <p class="loginSubtitle">Já possui cadastro?</p>
-        <a href="./login.html" class="cadastre-se">Faça login</a>
-    </div>
+        <a href="/pages/usuario/login.html" class="cadastre-se">Faça login</a>
+    </main>
 
     <script src="/js/backIni/sessionStorage.js?v=20261201" defer></script>
     <script src="/js/backIni/cadastro.js?v=20261201" defer></script>

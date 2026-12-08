@@ -1,9 +1,11 @@
 body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     min-height: 100vh;
-    padding: var(--espaco-5);
+    padding: 0;
+}
+
+body > .loginCard {
+    margin: 48px auto 32px;
 }
 
 .loginCard {
@@ -25,6 +27,13 @@ body {
     object-fit: contain;
 }
 
+header .logoNav img {
+    width: auto;
+    height: 55px;
+    display: block;
+}
+
+.loginCard h1,
 .loginCard h2 {
     margin: 0 0 -5px;
     color: var(--cor-texto-claro);
@@ -147,10 +156,27 @@ body {
 
 @media (max-width: 600px) {
     body {
-        padding: var(--espaco-4);
+        padding: 0;
+    }
+
+    header {
+        grid-template-columns: auto 1fr auto;
+        padding: 10px 18px;
+    }
+
+    .indiceNav {
+        gap: 14px;
+        overflow-x: auto;
+        padding: 4px 12px;
+    }
+
+    .indiceEspec {
+        font-size: .78rem;
+        white-space: nowrap;
     }
 
     .loginCard {
+        margin-top: 28px;
         padding: 32px 24px;
     }
 
