@@ -16,6 +16,7 @@ var usuarioRouter = require("./src/routes/usuarios");
 var chamadoRouter = require("./src/routes/chamados");
 var dashboardRouter = require("./src/routes/dashboard");
 var notificacoesRouter = require("./src/routes/notificacoes");
+var relatoriosRouter = require("./src/routes/relatorios");
 var autenticacao = require("./src/middleware/autenticacao");
 
 // Habilitar apenas atrás de um proxy HTTPS confiável que substitua X-Forwarded-*.
@@ -73,6 +74,7 @@ app.use("/usuarios", usuarioRouter);
 app.use("/chamados", chamadoRouter);
 app.use("/dashboard", dashboardRouter);
 app.use("/notificacoes", notificacoesRouter);
+app.use("/relatorios", relatoriosRouter);
 
 app.use(function (erro, req, res, next) {
     if (erro.type === "entity.parse.failed" || erro.type === "entity.too.large") {

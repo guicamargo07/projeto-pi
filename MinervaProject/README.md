@@ -80,6 +80,10 @@ npm run db:refresh-dashboard
 
 Esse comando também está disponível dentro do container Node. No cliente MySQL, a operação equivalente é `CALL atualizarResumoDashboard();`. Os registros originais são preservados.
 
+## Relatório de logs
+
+Administradores podem gerar uma planilha Excel em **Relatório Logs**, filtrando por período, status e origem, além de escolher as colunas. O arquivo é gerado pelo Python no servidor e baixado pelo navegador; cada relatório pode conter até 10.000 registros. A imagem Docker instala Python e as dependências do arquivo `requirements.txt`. Para executar localmente, instale os pacotes com `python -m pip install -r requirements.txt` e mantenha Python disponível no `PATH` (ou configure `PYTHON_EXECUTABLE`).
+
 Em termos simples: a view é uma consulta salva que organiza o acesso. As tabelas de resumo guardam contas já feitas, como os totais de matrículas de cada ano. Assim, o dashboard pode buscar o resultado pronto; os índices ajudam a localizar os recortes, e o cache evita repetir consultas iguais em poucos segundos.
 
 ## Estrutura

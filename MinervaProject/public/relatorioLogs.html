@@ -61,16 +61,63 @@
             <div class="cabecalho">
                 <div>
                     <h1 class="titulo">RELATÓRIO LOGS</h1>
-                    <p class="subtitulo">Baixe o relatório de logs do sistema.</p>
+                    <p class="subtitulo">Escolha o período, o status e os campos que deseja incluir no arquivo Excel.</p>
                 </div>
             </div>
-            <section class="config-notificacao" aria-label="Baixar relatório de logs">
-                <button type="button" class="botao botao--primario">Baixar Relatório</button>
+            <section class="config-notificacao relatorio-logs" aria-label="Filtros do relatório de logs">
+                <form id="formRelatorioLogs" class="form">
+                    <fieldset class="relatorio-logs__filtros">
+                        <legend class="secao__titulo">Filtrar registros</legend>
+                        <div class="relatorio-logs__datas">
+                            <div class="form__grupo">
+                                <label class="form__rotulo" for="dataInicioLogs">Data inicial</label>
+                                <input class="form__campo" id="dataInicioLogs" name="dataInicio" type="date">
+                            </div>
+                            <div class="form__grupo">
+                                <label class="form__rotulo" for="dataFimLogs">Data final</label>
+                                <input class="form__campo" id="dataFimLogs" name="dataFim" type="date">
+                            </div>
+                            <div class="form__grupo">
+                                <label class="form__rotulo" for="statusLogs">Status</label>
+                                <select class="form__campo form__campo--select" id="statusLogs" name="status">
+                                    <option value="">Todos</option>
+                                    <option value="CONCLUIDO">Concluídos</option>
+                                    <option value="ERRO">Com erro</option>
+                                </select>
+                            </div>
+                            <div class="form__grupo">
+                                <label class="form__rotulo" for="origemLogs">Origem exata (opcional)</label>
+                                <input class="form__campo" id="origemLogs" name="origem" type="text" maxlength="50" placeholder="Ex.: LeitorExcel">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="relatorio-logs__campos">
+                        <legend class="secao__titulo">Campos para incluir</legend>
+                        <p class="config-notificacao__nota">Selecione as colunas que aparecerão na planilha.</p>
+                        <div class="relatorio-logs__opcoes">
+                            <label><input type="checkbox" name="campos" value="idLog" checked> ID</label>
+                            <label><input type="checkbox" name="campos" value="descricao" checked> Descrição</label>
+                            <label><input type="checkbox" name="campos" value="sts" checked> Status</label>
+                            <label><input type="checkbox" name="campos" value="dtRegistro" checked> Data do registro</label>
+                            <label><input type="checkbox" name="campos" value="origem" checked> Origem</label>
+                            <label><input type="checkbox" name="campos" value="detalhe" checked> Detalhe</label>
+                            <label><input type="checkbox" name="campos" value="qtdRegistros" checked> Quantidade de registros</label>
+                        </div>
+                    </fieldset>
+
+                    <p class="config-notificacao__nota">O arquivo Excel pode conter até 10.000 registros por geração.</p>
+                    <p id="estadoRelatorioLogs" class="suporte-estado" role="status" aria-live="polite"></p>
+                    <div class="acoes">
+                        <button id="gerarRelatorioLogs" type="submit" class="botao botao--primario">Gerar e baixar relatório</button>
+                    </div>
+                </form>
             </section>
         </main>
     </div>
 
     <script src="js/backIni/sessionStorage.js"></script>
+    <script src="js/relatorio-logs.js"></script>
 </body>
 
 </html>
