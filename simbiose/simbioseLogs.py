@@ -8,7 +8,7 @@ from getpass import getpass
 
 # Dados de conexão com o banco
 conexao = mysql.connector.connect(
-    host="localhost",
+    host="34.235.37.58",
     user="root",
     password=getpass("Digite a sua senha:"),
     database="MinervaDB",
