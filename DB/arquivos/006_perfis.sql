@@ -66,25 +66,37 @@ SET @minerva_fk_chamados_usuario_existe = (
     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'chamados'
       AND CONSTRAINT_NAME = 'fk_chamados_usuario' AND CONSTRAINT_TYPE = 'FOREIGN KEY'
 );
-SET @minerva_alterar_fk_chamados_usuario = IF(
+SET @minerva_remover_fk_chamados_usuario = IF(
     @minerva_fk_chamados_usuario_existe = 1,
-    'ALTER TABLE chamados DROP FOREIGN KEY fk_chamados_usuario, ADD CONSTRAINT fk_chamados_usuario FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario) ON DELETE CASCADE',
+    'ALTER TABLE chamados DROP FOREIGN KEY fk_chamados_usuario',
     'SELECT 1'
 );
-PREPARE minerva_alterar_fk_chamados_usuario FROM @minerva_alterar_fk_chamados_usuario;
-EXECUTE minerva_alterar_fk_chamados_usuario;
-DEALLOCATE PREPARE minerva_alterar_fk_chamados_usuario;
+PREPARE minerva_remover_fk_chamados_usuario FROM @minerva_remover_fk_chamados_usuario;
+EXECUTE minerva_remover_fk_chamados_usuario;
+DEALLOCATE PREPARE minerva_remover_fk_chamados_usuario;
+
+SET @minerva_adicionar_fk_chamados_usuario =
+    'ALTER TABLE chamados ADD CONSTRAINT fk_chamados_usuario FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario) ON DELETE CASCADE';
+PREPARE minerva_adicionar_fk_chamados_usuario FROM @minerva_adicionar_fk_chamados_usuario;
+EXECUTE minerva_adicionar_fk_chamados_usuario;
+DEALLOCATE PREPARE minerva_adicionar_fk_chamados_usuario;
 
 SET @minerva_fk_chamados_responsavel_existe = (
     SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'chamados'
       AND CONSTRAINT_NAME = 'fk_chamados_responsavel' AND CONSTRAINT_TYPE = 'FOREIGN KEY'
 );
-SET @minerva_alterar_fk_chamados_responsavel = IF(
+SET @minerva_remover_fk_chamados_responsavel = IF(
     @minerva_fk_chamados_responsavel_existe = 1,
-    'ALTER TABLE chamados DROP FOREIGN KEY fk_chamados_responsavel, ADD CONSTRAINT fk_chamados_responsavel FOREIGN KEY (fkResponsavel) REFERENCES usuario(idUsuario) ON DELETE SET NULL',
+    'ALTER TABLE chamados DROP FOREIGN KEY fk_chamados_responsavel',
     'SELECT 1'
 );
-PREPARE minerva_alterar_fk_chamados_responsavel FROM @minerva_alterar_fk_chamados_responsavel;
-EXECUTE minerva_alterar_fk_chamados_responsavel;
-DEALLOCATE PREPARE minerva_alterar_fk_chamados_responsavel;
+PREPARE minerva_remover_fk_chamados_responsavel FROM @minerva_remover_fk_chamados_responsavel;
+EXECUTE minerva_remover_fk_chamados_responsavel;
+DEALLOCATE PREPARE minerva_remover_fk_chamados_responsavel;
+
+SET @minerva_adicionar_fk_chamados_responsavel =
+    'ALTER TABLE chamados ADD CONSTRAINT fk_chamados_responsavel FOREIGN KEY (fkResponsavel) REFERENCES usuario(idUsuario) ON DELETE SET NULL';
+PREPARE minerva_adicionar_fk_chamados_responsavel FROM @minerva_adicionar_fk_chamados_responsavel;
+EXECUTE minerva_adicionar_fk_chamados_responsavel;
+DEALLOCATE PREPARE minerva_adicionar_fk_chamados_responsavel;
