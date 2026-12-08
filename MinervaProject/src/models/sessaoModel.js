@@ -11,8 +11,10 @@ async function criar(tokenHash, idUsuario, minutos) {
 function obter(tokenHash) {
     // Perfil e situação são sempre os atuais no MySQL, nunca os enviados pelo navegador.
     return database.executar(`
-        SELECT u.idUsuario, u.nome, u.email, u.telefone, u.foto, u.sts, u.perfil
+        SELECT u.idUsuario, u.nome, u.email, u.telefone, u.foto, u.sts,
+               p.idPerfil, p.nome AS perfil
         FROM sessaoUsuario s JOIN usuario u ON u.idUsuario = s.fkUsuario
+        JOIN perfil p ON p.idPerfil = u.fkPerfil
         WHERE s.tokenHash = ? AND s.dtExpiracao > NOW()`, [tokenHash]);
 }
 

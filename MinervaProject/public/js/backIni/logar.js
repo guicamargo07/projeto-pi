@@ -20,9 +20,12 @@ async function logar() {
         }
         sessionStorage.setItem("usuario", JSON.stringify({
             idUsuario: dados.id, email: dados.email, nome: dados.nome, telefone: dados.telefone,
-            foto: dados.foto, sts: dados.sts, perfil: dados.perfil
+            foto: dados.foto, sts: dados.sts, idPerfil: dados.idPerfil, perfil: dados.perfil,
+            restrito: dados.restrito
         }));
-        window.location.href = dados.perfil === "adm" ? "/notificacoesAdm.html" : "/index.html";
+        window.location.href = dados.perfil === "adm"
+            ? "/notificacoesAdm.html"
+            : dados.restrito ? "/suporteAdm.html" : "/index.html";
     } catch {
         alert("Não foi possível conectar ao servidor. Tente novamente.");
     }

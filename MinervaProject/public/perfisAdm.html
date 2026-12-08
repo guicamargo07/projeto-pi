@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar perfis | Minerva Consulting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dash.css">
+    <link rel="stylesheet" href="css/suporte.css">
+</head>
+
+<body class="suporte-adm">
+    <aside class="sidebar sidebar--adm" aria-label="Área administrativa">
+        <div class="sidebar__link-logo"><img class="sidebar__logo" src="imgs/logo_dash.png" alt="Logo M&C"></div>
+        <div class="sidebar__perfil"><img id="fotoPerfilDashboard" class="sidebar__foto" src="/imgs/perfil.png" alt="Foto de perfil"></div>
+        <nav class="menu" aria-label="Menu do administrador">
+            <a href="/suporteAdm.html" class="menu__item menu__item--principal">Suporte ADM</a>
+            <a href="/notificacoesAdm.html" class="menu__item menu__item--principal">Notificações</a>
+            <a href="/configNotificacoesAdm.html" class="menu__item menu__item--principal">Configuração da Notificação</a>
+            <a href="/relatorioLogs.html" class="menu__item menu__item--principal">Relatório Logs</a>
+            <a href="/perfisAdm.html" class="menu__item menu__item--principal menu__item--ativo" aria-current="page">Gerenciar perfis</a>
+            <button type="button" id="logoutDashboard" class="menu__item menu__item--principal menu__item--sair">Sair</button>
+        </nav>
+    </aside>
+
+    <div class="conteudo">
+        <main class="principal">
+            <div class="cabecalho">
+                <div>
+                    <h1 class="titulo">GERENCIAR PERFIS</h1>
+                    <p class="subtitulo">Crie perfis personalizados e os usuários que terão acesso ao Suporte ADM.</p>
+                </div>
+            </div>
+
+            <div class="perfis-grade">
+                <section class="perfil-painel">
+                    <h2 class="secao__titulo">Novo perfil</h2>
+                    <form id="formNovoPerfil" class="perfil-form">
+                        <label class="form__grupo">
+                            <span class="form__rotulo">Nome do perfil</span>
+                            <input class="form__campo" id="nomePerfil" name="nome" maxlength="50" required>
+                        </label>
+                        <button class="botao botao--primario" type="submit">Criar perfil</button>
+                    </form>
+                    <p id="mensagemPerfil" class="suporte-estado" role="status" aria-live="polite"></p>
+                </section>
+
+                <section class="perfil-painel">
+                    <h2 class="secao__titulo">Criar usuário com perfil</h2>
+                    <form id="formNovoUsuario" class="perfil-form">
+                        <label class="form__grupo">
+                            <span class="form__rotulo">Perfil personalizado</span>
+                            <select class="form__campo form__campo--select" id="perfilUsuario" name="perfil" required>
+                                <option value="">Selecione um perfil</option>
+                            </select>
+                        </label>
+                        <label class="form__grupo">
+                            <span class="form__rotulo">Nome</span>
+                            <input class="form__campo" id="nomeUsuario" name="nome" maxlength="100" required>
+                        </label>
+                        <label class="form__grupo">
+                            <span class="form__rotulo">Email</span>
+                            <input class="form__campo" id="emailUsuario" name="email" type="email" maxlength="150" required>
+                        </label>
+                        <label class="form__grupo">
+                            <span class="form__rotulo">Senha</span>
+                            <input class="form__campo" id="senhaUsuario" name="senha" type="password" minlength="9" maxlength="255" required>
+                        </label>
+                        <button class="botao botao--primario" type="submit">Criar usuário</button>
+                    </form>
+                    <p id="mensagemUsuario" class="suporte-estado" role="status" aria-live="polite"></p>
+                </section>
+            </div>
+
+            <section class="perfil-painel">
+                <div class="cabecalho perfil-lista__cabecalho">
+                    <div>
+                        <h2 class="secao__titulo">Perfis cadastrados</h2>
+                        <p class="subtitulo">Os perfis comum e adm são necessários para o funcionamento do sistema.</p>
+                    </div>
+                    <button type="button" id="atualizarPerfis" class="botao">Atualizar lista</button>
+                </div>
+                <p id="estadoPerfis" class="suporte-estado" role="status" aria-live="polite"></p>
+                <section id="listaPerfis" class="perfis-lista" aria-label="Perfis cadastrados" aria-busy="true"></section>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/backIni/sessionStorage.js"></script>
+    <script src="js/perfis-adm.js"></script>
+</body>
+
+</html>

@@ -45,7 +45,7 @@ services:
     command:
       - |
         export MYSQL_PWD="$${DB_PASSWORD}"
-        for arquivo in 002_importacao.sql 003_suporte_adm.sql 004_admin_padrao.sql 005_dashboard_desempenho.sql; do
+        for arquivo in 002_importacao.sql 003_suporte_adm.sql 006_perfis.sql 004_admin_padrao.sql 005_dashboard_desempenho.sql 007_chamados_iniciais.sql; do
           echo "Aplicando $$arquivo..."
           mysql --protocol=TCP --host="$${DB_HOST}" --port="$${DB_PORT:-3306}" \
             --user="$${DB_USER}" --database="$${DB_DATABASE}" \

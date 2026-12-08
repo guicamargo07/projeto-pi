@@ -17,6 +17,7 @@ router.post("/autenticar", function (req, res) {
 router.post("/sair", usuarioController.sair);
 router.use(autenticacao.exigirSessao);
 router.get("/sessao", usuarioController.sessao);
+router.use(autenticacao.exigirUsuarioNormal);
 
 router.post("/salvarFoto", function (req, res) {
     usuarioController.salvarFoto(req, res);

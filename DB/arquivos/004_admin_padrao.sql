@@ -11,9 +11,10 @@ SET @minerva_criar_admin = NOT EXISTS (
     SELECT 1 FROM migracaoSistema WHERE versao = '004_admin_padrao'
 );
 
-INSERT INTO usuario (nome, email, senha, sts, perfil)
-SELECT 'Administrador Minerva', 'admin@minerva.com', 'Minerva@2026!', 1, 'adm'
-WHERE @minerva_criar_admin;
+INSERT INTO usuario (nome, email, senha, sts, fkPerfil)
+SELECT 'Administrador Minerva', 'admin@minerva.com', 'Minerva@2026!', 1, p.idPerfil
+FROM perfil p
+WHERE p.nome = 'adm' AND @minerva_criar_admin;
 
 INSERT INTO migracaoSistema (versao)
 SELECT '004_admin_padrao' WHERE @minerva_criar_admin;

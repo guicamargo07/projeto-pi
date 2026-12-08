@@ -29,7 +29,8 @@ verificar_arquivos() {
     local arquivo
     for arquivo in compose.yaml DB/Dockerfile DB/arquivos/001_script.sql DB/arquivos/002_importacao.sql \
         DB/arquivos/003_suporte_adm.sql DB/arquivos/004_admin_padrao.sql \
-        DB/arquivos/005_dashboard_desempenho.sql \
+        DB/arquivos/005_dashboard_desempenho.sql DB/arquivos/006_perfis.sql \
+        DB/arquivos/007_chamados_iniciais.sql \
         MinervaProject/Dockerfile MinervaProject/package.json \
         apachePoi/Dockerfile apachePoi/pom.xml; do
         [[ -f "$PROJECT_DIR/$arquivo" ]] || falhar "Arquivo necessario ausente: $PROJECT_DIR/$arquivo"

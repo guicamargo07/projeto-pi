@@ -17,6 +17,7 @@ var chamadoRouter = require("./src/routes/chamados");
 var dashboardRouter = require("./src/routes/dashboard");
 var notificacoesRouter = require("./src/routes/notificacoes");
 var relatoriosRouter = require("./src/routes/relatorios");
+var perfisRouter = require("./src/routes/perfis");
 var autenticacao = require("./src/middleware/autenticacao");
 
 // Habilitar apenas atrás de um proxy HTTPS confiável que substitua X-Forwarded-*.
@@ -28,7 +29,8 @@ var paginasAdm = {
     "/suporteadm.html": "suporteAdm.html",
     "/notificacoesadm.html": "notificacoesAdm.html",
     "/confignotificacoesadm.html": "configNotificacoesAdm.html",
-    "/relatoriologs.html": "relatorioLogs.html"
+    "/relatoriologs.html": "relatorioLogs.html",
+    "/perfisadm.html": "perfisAdm.html"
 };
 
 function entregarPaginaAdm(req, res, arquivo) {
@@ -36,6 +38,15 @@ function entregarPaginaAdm(req, res, arquivo) {
         autenticacao.exigirAdm(req, res, function () {
             if (!["GET", "HEAD"].includes(req.method)) return res.sendStatus(405);
             res.sendFile(path.join(__dirname, "public", arquivo));
+        });
+    });
+}
+
+function entregarPaginaSuporteAdm(req, res) {
+    autenticacao.exigirSessao(req, res, function () {
+        autenticacao.exigirSuporteAdm(req, res, function () {
+            if (!["GET", "HEAD"].includes(req.method)) return res.sendStatus(405);
+            res.sendFile(path.join(__dirname, "public", "suporteAdm.html"));
         });
     });
 }
@@ -48,6 +59,7 @@ app.use(function (req, res, next) {
         caminho = path.posix.normalize(decodeURIComponent(req.path).replace(/\\/g, "/").split(":")[0])
             .split("/").map(parte => parte.replace(/[. ]+$/g, "")).join("/").replace(/\/+$/, "").toLowerCase();
     } catch { return res.status(400).json({ mensagem: "Caminho inválido." }); }
+    if (caminho === "/suporteadm.html") return entregarPaginaSuporteAdm(req, res);
     if (paginasAdm[caminho]) return entregarPaginaAdm(req, res, paginasAdm[caminho]);
     function continuar() {
         if (caminho === "" || /\.html?$/i.test(caminho)) return autenticacao.redirecionarAdm(req, res, next);
@@ -75,6 +87,7 @@ app.use("/chamados", chamadoRouter);
 app.use("/dashboard", dashboardRouter);
 app.use("/notificacoes", notificacoesRouter);
 app.use("/relatorios", relatoriosRouter);
+app.use("/perfis", perfisRouter);
 
 app.use(function (erro, req, res, next) {
     if (erro.type === "entity.parse.failed" || erro.type === "entity.too.large") {

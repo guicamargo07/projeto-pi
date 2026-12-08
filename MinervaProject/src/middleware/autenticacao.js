@@ -55,15 +55,32 @@ function exigirAdm(req, res, next) {
     next();
 }
 
+function exigirSuporteAdm(req, res, next) {
+    // O administrador e os usuarios de perfis personalizados trabalham na fila de suporte.
+    if (req.usuario.perfil !== "adm" && Number(req.usuario.idPerfil) <= 2) {
+        return res.status(403).json({ mensagem: "Acesso restrito ao suporte administrativo." });
+    }
+    next();
+}
+
+function exigirUsuarioNormal(req, res, next) {
+    // Perfis personalizados nao podem usar as telas e APIs normais do produto.
+    if (req.usuario.perfil !== "adm" && Number(req.usuario.idPerfil) > 2) {
+        return res.status(403).json({ mensagem: "Este usuario pode acessar apenas o Suporte ADM." });
+    }
+    next();
+}
+
 async function redirecionarAdm(req, res, next) {
     res.set("Cache-Control", "no-store");
     var hash = hashToken(req);
     if (!hash) return next();
     try {
         var usuarios = await sessaoModel.obter(hash);
-        if (usuarios.length === 1 && Number(usuarios[0].sts) === 1 && usuarios[0].perfil === "adm") {
-            if (!["/suporteadm.html", "/notificacoesadm.html", "/confignotificacoesadm.html"].includes(req.path.toLowerCase())) {
-                return res.redirect(303, "/notificacoesAdm.html");
+        if (usuarios.length === 1 && Number(usuarios[0].sts) === 1) {
+            var caminho = req.path.toLowerCase();
+            if (usuarios[0].perfil !== "adm" && Number(usuarios[0].idPerfil) > 2 && caminho !== "/suporteadm.html") {
+                return res.redirect(303, "/suporteAdm.html");
             }
         }
         next();
@@ -92,4 +109,13 @@ function mesmaOrigem(req, res, next) {
     next();
 }
 
-module.exports = { criarSessao, encerrarSessao, exigirSessao, exigirAdm, redirecionarAdm, mesmaOrigem };
+module.exports = {
+    criarSessao,
+    encerrarSessao,
+    exigirSessao,
+    exigirAdm,
+    exigirSuporteAdm,
+    exigirUsuarioNormal,
+    redirecionarAdm,
+    mesmaOrigem
+};

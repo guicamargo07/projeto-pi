@@ -4,7 +4,8 @@ var autenticacao = require("../middleware/autenticacao");
 
 function dadosPublicos(usuario) {
     return { id: usuario.idUsuario, email: usuario.email, nome: usuario.nome, telefone: usuario.telefone,
-        foto: usuario.foto, sts: usuario.sts, perfil: usuario.perfil };
+        foto: usuario.foto, sts: usuario.sts, idPerfil: usuario.idPerfil, perfil: usuario.perfil,
+        restrito: Number(usuario.idPerfil) > 2 };
 }
 
 function texto(valor, maximo) {

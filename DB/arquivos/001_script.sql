@@ -1,6 +1,15 @@
 CREATE DATABASE IF NOT EXISTS MinervaDB;
 USE MinervaDB;
 
+CREATE TABLE perfil (
+    idPerfil INT PRIMARY KEY auto_increment,
+    nome VARCHAR(50) NOT NULL UNIQUE
+);
+
+INSERT INTO perfil (idPerfil, nome) VALUES
+    (1, 'comum'),
+    (2, 'adm');
+
 CREATE TABLE usuario (
     idUsuario INT PRIMARY KEY auto_increment,
     nome VARCHAR(100) NOT NULL,
@@ -9,7 +18,8 @@ CREATE TABLE usuario (
     foto CHAR(1) DEFAULT 'a',
     telefone VARCHAR(20),
     sts TINYINT DEFAULT '1',
-    perfil ENUM('comum', 'adm') NOT NULL DEFAULT 'comum'
+    fkPerfil INT NOT NULL DEFAULT 1,
+    CONSTRAINT fk_usuario_perfil FOREIGN KEY (fkPerfil) REFERENCES perfil(idPerfil) ON DELETE CASCADE
 );
 
 CREATE TABLE sessaoUsuario (
@@ -34,9 +44,9 @@ CREATE TABLE chamados (
     fkUsuario INT NOT NULL,                  -- quem abriu o chamado
     fkResponsavel INT DEFAULT NULL,          -- quem está atendendo (vazio até alguém assumir)
     CONSTRAINT fk_chamados_usuario
-        FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario),
+        FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario) ON DELETE CASCADE,
     CONSTRAINT fk_chamados_responsavel
-        FOREIGN KEY (fkResponsavel) REFERENCES usuario(idUsuario)
+        FOREIGN KEY (fkResponsavel) REFERENCES usuario(idUsuario) ON DELETE SET NULL
 );
 
 CREATE TABLE localizacao (
